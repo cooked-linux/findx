@@ -385,7 +385,6 @@ impl FinderWindow {
             .orientation(gtk4::Orientation::Vertical)
             .width_request(cfg.width)
             .visible(cfg.is_visible)
-            .css_classes(["finder-sidebar"])
             .build();
         sidebar_box.append(&sidebar.container);
         paned.set_start_child(Some(&sidebar_box));

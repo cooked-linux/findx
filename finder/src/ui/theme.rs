@@ -79,15 +79,15 @@ pub const FINDER_CSS: &str = r"
     padding: 2px;
 }
 .segmented-btn {
-    padding: 4px 10px;
-    font-weight: 500;
-    color: var(--mu);
-    font-size: 12px;
+    min-width: 24px;
+    min-height: 24px;
+    padding: 3px 7px;
+    color: var(--tx);
     border-radius: 5px;
 }
 .segmented-btn.active {
-    background-color: var(--ac);
-    color: #ffffff;
+    background-color: var(--sp);
+    color: var(--tx);
 }
 
 /* Action Buttons */
@@ -193,10 +193,8 @@ pub const FINDER_CSS: &str = r"
 }
 .sh-title {
     font-size: 11px;
-    font-weight: 700;
+    font-weight: 600;
     color: var(--mu);
-    letter-spacing: 0.6px;
-    text-transform: uppercase;
 }
 .sh-toggle {
     font-size: 11px;

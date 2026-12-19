@@ -110,14 +110,14 @@ impl FinderHeaderBar {
             .build();
 
         let back_btn = gtk4::Button::builder()
-            .label("‹")
+            .icon_name("go-previous-symbolic")
             .tooltip_text("Back (Alt+Left)")
             .sensitive(false)
             .css_classes(["nav-btn"])
             .build();
 
         let forward_btn = gtk4::Button::builder()
-            .label("›")
+            .icon_name("go-next-symbolic")
             .tooltip_text("Forward (Alt+Right)")
             .sensitive(false)
             .css_classes(["nav-btn"])
@@ -142,6 +142,8 @@ impl FinderHeaderBar {
 
         let title_label = gtk4::Label::builder()
             .label("Home")
+            .ellipsize(gtk4::pango::EllipsizeMode::End)
+            .max_width_chars(24)
             .css_classes(["title-label"])
             .build();
 
@@ -159,19 +161,19 @@ impl FinderHeaderBar {
             .build();
 
         let icons_btn = gtk4::Button::builder()
-            .label(ViewMode::Icons.as_str())
+            .icon_name("view-grid-symbolic")
             .tooltip_text("Icon View (Ctrl+1)")
             .css_classes(["segmented-btn"])
             .build();
 
         let list_btn = gtk4::Button::builder()
-            .label(ViewMode::List.as_str())
+            .icon_name("view-list-symbolic")
             .tooltip_text("List View (Ctrl+2)")
             .css_classes(["segmented-btn"])
             .build();
 
         let columns_btn = gtk4::Button::builder()
-            .label(ViewMode::Columns.as_str())
+            .icon_name("view-column-symbolic")
             .tooltip_text("Column View (Ctrl+3)")
             .css_classes(["segmented-btn", "active"])
             .build();
@@ -184,7 +186,7 @@ impl FinderHeaderBar {
 
     fn build_action_buttons() -> (gtk4::Button, gtk4::Button, gtk4::Button, gtk4::Button) {
         let group_btn = gtk4::Button::builder()
-            .label("Group By")
+            .icon_name("view-sort-descending-symbolic")
             .tooltip_text("Group items")
             .css_classes(["action-btn"])
             .build();
@@ -196,13 +198,13 @@ impl FinderHeaderBar {
             .build();
 
         let get_info_btn = gtk4::Button::builder()
-            .label("Get Info")
+            .icon_name("document-properties-symbolic")
             .tooltip_text("Get Info (Ctrl+I)")
             .css_classes(["action-btn"])
             .build();
 
         let queue_btn = gtk4::Button::builder()
-            .label("Queue")
+            .icon_name("view-refresh-symbolic")
             .tooltip_text("File Operations Queue")
             .css_classes(["action-btn"])
             .build();
