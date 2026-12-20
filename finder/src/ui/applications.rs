@@ -130,11 +130,10 @@ impl ApplicationsView {
         grid.connect_child_activated(move |_, child| {
             if let Ok(index) = usize::try_from(child.index())
                 && let Some(path) = activation_paths.borrow().get(index)
+                && let Err(error) = open_application(path)
             {
-                if let Err(error) = open_application(path) {
-                    activation_status.set_text(&error);
-                    activation_status.set_visible(true);
-                }
+                activation_status.set_text(&error);
+                activation_status.set_visible(true);
             }
         });
         Self {

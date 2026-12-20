@@ -210,6 +210,7 @@ fn append_cell(html: &mut String, cell: &str, column: usize) {
 }
 
 #[cfg(test)]
+#[allow(clippy::unwrap_used, clippy::expect_used)]
 mod tests {
     use super::*;
 

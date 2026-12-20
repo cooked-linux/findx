@@ -32,11 +32,13 @@ struct CacheKey {
     office: bool,
 }
 
+type CachedPreview = Result<Arc<Vec<u8>>, PdfThumbnailError>;
+
 struct Service {
     runtime: tokio::runtime::Runtime,
     permits: Arc<Semaphore>,
     office_permits: Arc<Semaphore>,
-    cache: Arc<Mutex<LruCache<CacheKey, Result<Arc<Vec<u8>>, PdfThumbnailError>>>>,
+    cache: Arc<Mutex<LruCache<CacheKey, CachedPreview>>>,
 }
 
 impl Service {

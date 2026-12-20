@@ -304,12 +304,11 @@ impl IconGridViewWidget {
             let activated_paths = paths.clone();
             let this = self.clone();
             flow.connect_child_activated(move |_, child| {
-                if let Ok(index) = usize::try_from(child.index()) {
-                    if let Some(path) = activated_paths.get(index) {
-                        if let Some(callback) = this.inner.on_path_changed.borrow().as_ref() {
-                            callback(path);
-                        }
-                    }
+                if let Ok(index) = usize::try_from(child.index())
+                    && let Some(path) = activated_paths.get(index)
+                    && let Some(callback) = this.inner.on_path_changed.borrow().as_ref()
+                {
+                    callback(path);
                 }
             });
             let this = self.clone();
@@ -568,11 +567,11 @@ impl IconGridViewWidget {
             if let Some(entry) = entry {
                 if let Some(ref cb) = *this.inner.on_path_changed.borrow() {
                     cb(entry.path());
-                } else if entry.is_dir() {
-                    if let Some(ref coord) = *this.inner.coordinator.borrow() {
-                        coord.navigate_to(entry.path());
-                        this.navigate_root(entry.path());
-                    }
+                } else if entry.is_dir()
+                    && let Some(ref coord) = *this.inner.coordinator.borrow()
+                {
+                    coord.navigate_to(entry.path());
+                    this.navigate_root(entry.path());
                 }
             }
         });
@@ -609,6 +608,7 @@ impl IconGridViewWidget {
 }
 
 #[cfg(test)]
+#[allow(clippy::unwrap_used, clippy::expect_used)]
 mod tests {
     use super::*;
 

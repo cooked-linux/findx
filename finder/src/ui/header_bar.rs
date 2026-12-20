@@ -409,7 +409,8 @@ impl FinderHeaderBar {
         callback: F,
     ) {
         let callback = Rc::new(callback);
-        for button in [&self.group_btn] {
+        {
+            let button = &self.group_btn;
             let popover = gtk4::Popover::new();
             popover.set_has_arrow(false);
             popover.set_parent(button);
