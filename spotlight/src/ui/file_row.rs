@@ -105,7 +105,7 @@ impl FileChipKind {
         match self {
             Self::Pdf => "x-office-document",
             Self::Office => "x-office-spreadsheet",
-            Self::Document => "text-x-generic",
+            Self::Document => "findx-text-x-generic-symbolic",
             Self::Folder => "folder",
         }
     }

@@ -82,7 +82,7 @@ pub fn attach_row_context_menu(
         menu_box.append(&create_menu_button_with_icon(
             &ql_label,
             "Space",
-            Some("eye-symbolic"),
+            Some("findx-eye-symbolic"),
             &popover,
             move || {
                 c_ql.set_selected_paths(p_ql.clone());
@@ -199,7 +199,7 @@ pub fn attach_row_context_menu(
         menu_box.append(&create_menu_button_with_icon(
             &compress_title,
             "Ctrl+Shift+C",
-            Some("package-x-generic-symbolic"),
+            Some("findx-package-x-generic-symbolic"),
             &popover,
             move || {
                 let _ = c_compress.compress_paths(p_compress.clone(), None);
@@ -214,7 +214,7 @@ pub fn attach_row_context_menu(
         menu_box.append(&create_menu_button_with_icon(
             "Compress As…",
             "",
-            Some("package-x-generic-symbolic"),
+            Some("findx-package-x-generic-symbolic"),
             &popover,
             move || {
                 pop_compress_as.popdown();

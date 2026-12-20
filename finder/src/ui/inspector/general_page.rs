@@ -117,7 +117,7 @@ impl GeneralInspectorGroup {
 
         let where_row = libadwaita::ActionRow::builder().title("Where").build();
         let copy_button = gtk4::Button::builder()
-            .icon_name("edit-copy-symbolic")
+            .icon_name("findx-edit-copy-symbolic")
             .tooltip_text("Copy path to clipboard")
             .valign(gtk4::Align::Center)
             .css_classes(["flat"])

@@ -118,7 +118,7 @@ mod tests {
         PathSegment {
             name: name.to_string(),
             path: PathBuf::from(format!("/{name}")),
-            icon_name: "folder-symbolic".to_string(),
+            icon_name: "findx-folder-symbolic".to_string(),
             is_directory: true,
             is_root: name == "Computer",
             is_leaf: false,

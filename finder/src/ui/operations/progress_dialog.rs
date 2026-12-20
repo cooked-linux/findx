@@ -27,11 +27,11 @@ pub const fn is_large_operation(total_bytes: u64, total_items: u64) -> bool {
 #[must_use]
 pub const fn operation_kind_icon(kind: OperationKind) -> &'static str {
     match kind {
-        OperationKind::Copy | OperationKind::Duplicate => "folder-copy-symbolic",
-        OperationKind::Move => "edit-cut-symbolic",
-        OperationKind::Trash | OperationKind::Delete => "user-trash-symbolic",
-        OperationKind::Restore => "edit-undo-symbolic",
-        OperationKind::Compress => "package-x-generic-symbolic",
+        OperationKind::Copy | OperationKind::Duplicate => "findx-folder-copy-symbolic",
+        OperationKind::Move => "findx-edit-cut-symbolic",
+        OperationKind::Trash | OperationKind::Delete => "findx-user-trash-symbolic",
+        OperationKind::Restore => "findx-edit-undo-symbolic",
+        OperationKind::Compress => "findx-package-x-generic-symbolic",
     }
 }
 
@@ -187,7 +187,7 @@ impl TransferProgressDialog {
         header_row.append(&title_label);
 
         let pause_resume_btn = gtk4::Button::builder()
-            .icon_name("media-playback-pause-symbolic")
+            .icon_name("findx-media-playback-pause-symbolic")
             .tooltip_text("Pause Operation")
             .css_classes(["flat"])
             .valign(gtk4::Align::Center)
@@ -195,7 +195,7 @@ impl TransferProgressDialog {
         header_row.append(&pause_resume_btn);
 
         let cancel_btn = gtk4::Button::builder()
-            .icon_name("window-close-symbolic")
+            .icon_name("findx-window-close-symbolic")
             .tooltip_text("Cancel Operation")
             .css_classes(["flat"])
             .valign(gtk4::Align::Center)
@@ -321,7 +321,7 @@ impl TransferProgressDialog {
 
         if paused {
             self.pause_resume_btn
-                .set_icon_name("media-playback-start-symbolic");
+                .set_icon_name("findx-media-playback-start-symbolic");
             self.pause_resume_btn
                 .set_tooltip_text(Some("Resume Operation"));
             let current = self.metrics_label.text().to_string();
@@ -330,7 +330,7 @@ impl TransferProgressDialog {
             }
         } else {
             self.pause_resume_btn
-                .set_icon_name("media-playback-pause-symbolic");
+                .set_icon_name("findx-media-playback-pause-symbolic");
             self.pause_resume_btn
                 .set_tooltip_text(Some("Pause Operation"));
             let current = self.metrics_label.text().to_string();
@@ -544,31 +544,31 @@ mod tests {
     fn test_operation_kind_icon() {
         assert_eq!(
             operation_kind_icon(OperationKind::Copy),
-            "folder-copy-symbolic"
+            "findx-folder-copy-symbolic"
         );
         assert_eq!(
             operation_kind_icon(OperationKind::Move),
-            "edit-cut-symbolic"
+            "findx-edit-cut-symbolic"
         );
         assert_eq!(
             operation_kind_icon(OperationKind::Trash),
-            "user-trash-symbolic"
+            "findx-user-trash-symbolic"
         );
         assert_eq!(
             operation_kind_icon(OperationKind::Delete),
-            "user-trash-symbolic"
+            "findx-user-trash-symbolic"
         );
         assert_eq!(
             operation_kind_icon(OperationKind::Duplicate),
-            "folder-copy-symbolic"
+            "findx-folder-copy-symbolic"
         );
         assert_eq!(
             operation_kind_icon(OperationKind::Restore),
-            "edit-undo-symbolic"
+            "findx-edit-undo-symbolic"
         );
         assert_eq!(
             operation_kind_icon(OperationKind::Compress),
-            "package-x-generic-symbolic"
+            "findx-package-x-generic-symbolic"
         );
     }
 }

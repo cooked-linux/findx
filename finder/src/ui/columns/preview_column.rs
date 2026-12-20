@@ -91,7 +91,18 @@ impl ColumnPreviewWidget {
         thumb_stack.add_named(&fallback_icon, Some("icon"));
         thumb_stack.add_named(&picture, Some("picture"));
         thumb_stack.set_visible_child_name("icon");
-        container.append(&thumb_stack);
+        let is_pdf = crate::ui::pdf_thumbnail::is_pdf(item.path(), &item.metadata.mime_type) && !item.is_dir();
+        if is_pdf {
+            let preview = crate::ui::pdf_thumbnail::widget(item.path().to_path_buf(), 80);
+            preview.set_halign(gtk4::Align::Center);
+            container.append(&preview);
+        } else if !item.is_dir() && crate::office_thumbnail::is_office_document(item.path()) {
+            let preview = crate::ui::pdf_thumbnail::office_widget(item.path().to_path_buf(), 80);
+            preview.set_halign(gtk4::Align::Center);
+            container.append(&preview);
+        } else {
+            container.append(&thumb_stack);
+        }
 
         // 2. Prominent filename label (15px font, bold)
         let title_label = gtk4::Label::builder()
@@ -137,7 +148,9 @@ impl ColumnPreviewWidget {
         };
 
         widget.wire_actions(&open_btn, &ql_btn, &reveal_btn);
-        widget.load_thumbnail_async(thumb_stack);
+        if !is_pdf && !crate::office_thumbnail::is_office_document(widget.inner.item.path()) {
+            widget.load_thumbnail_async(thumb_stack);
+        }
 
         widget
     }
@@ -348,13 +361,13 @@ impl ColumnPreviewWidget {
         });
     }
 
-    const fn resolve_icon_name(item: &FileItem) -> &'static str {
+    fn resolve_icon_name(item: &FileItem) -> &'static str {
         if item.is_dir() {
-            "folder-symbolic"
+            crate::ui::icons::grid_view::folder_icon_for_path(item.path())
         } else if item.is_symlink() && item.symlink_target.is_none() {
             "emblem-unreadable"
         } else {
-            "text-x-generic-symbolic"
+            "findx-text-x-generic-symbolic"
         }
     }
 

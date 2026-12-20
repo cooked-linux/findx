@@ -93,6 +93,8 @@ pub struct FallbackCardData {
     pub modified: Option<SystemTime>,
     /// Standard Freedesktop themed icon name.
     pub icon_name: String,
+    /// Number of immediate directory entries, when readable.
+    pub item_count: Option<usize>,
 }
 
 /// Polymorphic preview payload returned by generators and the engine.

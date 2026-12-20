@@ -311,7 +311,7 @@ impl SmartFolderDefinition {
             scopes: Vec::new(),
             name_only: false,
             root_criteria,
-            icon_name: Some("folder-saved-search-symbolic".to_string()),
+            icon_name: Some("findx-folder-saved-search-symbolic".to_string()),
             created_at: now,
             modified_at: now,
         }
@@ -322,7 +322,7 @@ impl SmartFolderDefinition {
     pub fn icon_name(&self) -> &str {
         self.icon_name
             .as_deref()
-            .unwrap_or("folder-saved-search-symbolic")
+            .unwrap_or("findx-folder-saved-search-symbolic")
     }
 
     /// Updates the modification timestamp to the current wall clock time.

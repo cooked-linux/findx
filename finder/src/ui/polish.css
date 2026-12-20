@@ -1,0 +1,241 @@
+/* Finder surfaces */
+.finder-light.finder-window {
+    background-color: #fafafa;
+    background-image: none;
+    color: #242529;
+}
+.finder-dark.finder-window {
+    background-color: #222329;
+    background-image: none;
+    color: #f0f0f3;
+}
+.finder-light .finder-headerbar {
+    background-color: #f5f5f6;
+    background-image: linear-gradient(to bottom, #fdfdfd, #f1f1f3);
+    border-bottom: 1px solid #d9d9de;
+}
+.finder-dark .finder-headerbar {
+    background-color: #303138;
+    background-image: linear-gradient(to bottom, #36373e, #2b2c32);
+    border-bottom: 1px solid #41424a;
+}
+.finder-headerbar {
+    min-height: 60px;
+    padding: 0 16px;
+}
+.finder-headerbar .title-label {
+    font-size: 16px;
+    font-weight: 700;
+}
+.finder-light .title-label { color: #303136; }
+.finder-dark .title-label { color: #f1f1f4; }
+
+/* Toolbar controls */
+.finder-window .nav-group,
+.finder-window .segmented-control,
+.finder-window .toolbar-actions {
+    border-radius: 999px;
+    padding: 2px;
+}
+.finder-light .nav-group,
+.finder-light .segmented-control,
+.finder-light .toolbar-actions {
+    background-color: #ffffff;
+    border: 1px solid #d9d9de;
+}
+.finder-dark .nav-group,
+.finder-dark .segmented-control,
+.finder-dark .toolbar-actions {
+    background-color: #393a42;
+    border: 1px solid #50515a;
+}
+.finder-window button.nav-btn,
+.finder-window button.segmented-btn,
+.finder-window button.action-btn {
+    min-width: 30px;
+    min-height: 30px;
+    padding: 2px 6px;
+    margin: 0;
+    border: none;
+    border-radius: 999px;
+    background-color: transparent;
+    background-image: none;
+    box-shadow: none;
+}
+.finder-light button.nav-btn,
+.finder-light button.segmented-btn,
+.finder-light button.action-btn { color: #51535b; }
+.finder-dark button.nav-btn,
+.finder-dark button.segmented-btn,
+.finder-dark button.action-btn { color: #dadbe2; }
+.finder-window button.nav-btn:disabled { opacity: 0.35; }
+.finder-light button.nav-btn:hover,
+.finder-light button.segmented-btn:hover,
+.finder-light button.action-btn:hover,
+.finder-light button.segmented-btn.active {
+    background-color: #e5e6e9;
+    color: #25262b;
+}
+.finder-dark button.nav-btn:hover,
+.finder-dark button.segmented-btn:hover,
+.finder-dark button.action-btn:hover,
+.finder-dark button.segmented-btn.active {
+    background-color: #51525b;
+    color: #ffffff;
+}
+.finder-window .finder-search {
+    min-height: 32px;
+    min-width: 140px;
+    padding: 0 10px;
+    border-radius: 999px;
+    box-shadow: none;
+}
+.finder-light .finder-search {
+    background-color: #e5e5e9;
+    background-image: none;
+    color: #28292e;
+}
+.finder-dark .finder-search {
+    background-color: #41424a;
+    background-image: none;
+    color: #f0f0f4;
+}
+.finder-window .finder-search:focus-within {
+    border: 1px solid #548cff;
+}
+
+/* Sidebar and directory surfaces */
+.finder-light .finder-sidebar {
+    background-color: #edeef1;
+    background-image: linear-gradient(to bottom, #f0f1f3, #e8e9ed);
+    border-right: 1px solid #d5d6dc;
+}
+.finder-dark .finder-sidebar {
+    background-color: #2d2e35;
+    background-image: linear-gradient(to bottom, #303139, #292a31);
+    border-right: 1px solid #41424b;
+}
+.finder-light .cl,
+.finder-light .column-scrolled-window,
+.finder-light .hierarchical-list-view,
+.finder-light .list-scrolled-window,
+.finder-light .icon-grid-view { background-color: #fafafa; }
+.finder-dark .cl,
+.finder-dark .column-scrolled-window,
+.finder-dark .hierarchical-list-view,
+.finder-dark .list-scrolled-window,
+.finder-dark .icon-grid-view { background-color: #222329; }
+.finder-light .sh-title { color: #676a73; }
+.finder-dark .sh-title { color: #a8aab6; }
+.finder-window .sh-box { padding: 13px 12px 4px; }
+.finder-window .sh-title { font-size: 12px; font-weight: 700; }
+.finder-window button.sh-toggle {
+    min-height: 18px;
+    padding: 0 5px;
+    border: none;
+    background: transparent;
+    box-shadow: none;
+}
+.finder-window button.sh-toggle:focus-visible { opacity: 1; }
+.finder-window .si:focus-visible,
+.finder-window button:focus-visible,
+.finder-window .toolbar-overflow:focus-visible {
+    outline: 2px solid #548cff;
+    outline-offset: -2px;
+}
+.finder-window .toolbar-overflow {
+    min-width: 32px;
+    min-height: 30px;
+}
+.finder-window .toolbar-menu { padding: 5px; }
+.finder-window .toolbar-menu-item {
+    padding: 6px 10px;
+    border: none;
+    background: transparent;
+    box-shadow: none;
+}
+.finder-window .toolbar-menu-item:hover {
+    background-color: alpha(currentColor, 0.09);
+}
+.finder-window .si {
+    min-height: 29px;
+    padding: 2px 9px;
+    margin: 1px 8px;
+    border-radius: 7px;
+    font-size: 13px;
+}
+.finder-light .si { color: #292b31; }
+.finder-dark .si { color: #e9e9ee; }
+.finder-light .si .gl { color: #417bc6; opacity: 1; }
+.finder-dark .si .gl { color: #83aff4; opacity: 1; }
+.finder-light .si:hover,
+.finder-light .si.on { background-color: #daddE4; color: #24262b; }
+.finder-dark .si:hover,
+.finder-dark .si.on { background-color: #41434d; color: #ffffff; }
+.finder-window .si.on label,
+.finder-window .si.on .gl { color: inherit; }
+.finder-window .si .tg {
+    min-width: 12px;
+    min-height: 12px;
+    margin: 0 3px;
+}
+.finder-window .cl { padding: 6px 4px; }
+.finder-window .cl row.rw {
+    min-height: 30px;
+    padding: 1px 8px;
+    border-radius: 6px;
+    background-image: none;
+    box-shadow: none;
+}
+.finder-light .cl row.rw.on {
+    background-color: #3678e8;
+    color: #ffffff;
+}
+.finder-dark .cl row.rw.on {
+    background-color: #396fc9;
+    color: #ffffff;
+}
+.finder-window .icon-card-image.fi,
+.finder-window .column-icon.fi { color: #45aaf2; }
+.finder-window .icon-card { padding: 8px 6px; }
+.finder-window .grid-thumbnail {
+    border-radius: 6px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
+}
+.finder-window .icon-card-label { font-size: 13px; }
+.finder-light .icon-card-label { color: #25262b; }
+.finder-dark .icon-card-label { color: #eeeef2; }
+.finder-light .finder-breadcrumbs,
+.finder-light .pb { background-color: #f0f0f2; }
+.finder-dark .finder-breadcrumbs,
+.finder-dark .pb { background-color: #292a30; }
+
+.finder-light .cl row.rw.alternate:not(.on):not(.ia) { background-color: rgba(0, 0, 0, 0.045); }
+.finder-dark .cl row.rw.alternate:not(.on):not(.ia) { background-color: rgba(255, 255, 255, 0.055); }
+.finder-window .rw.on .chevron { color: white; }
+
+.finder-window .gallery-info {
+    border-left: 1px solid rgba(128, 128, 128, 0.2);
+}
+.finder-window .gallery-strip {
+    border-top: 1px solid rgba(128, 128, 128, 0.2);
+}
+.finder-window .gallery-item {
+    padding: 6px;
+    border-radius: 8px;
+    background: transparent;
+    box-shadow: none;
+}
+.finder-light .gallery-item.selected { background-color: rgba(0, 0, 0, 0.09); }
+.finder-dark .gallery-item.selected { background-color: rgba(255, 255, 255, 0.14); }
+.finder-window .gallery-item.selected label {
+    background-color: #3678e8;
+    color: white;
+    border-radius: 4px;
+}
+
+/* PDF page thumbnails retain their aspect ratio inside the fixed icon area. */
+.finder-window .pdf-thumbnail-paper {
+    border-radius: 3px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22);
+}

@@ -617,7 +617,13 @@ impl HierarchicalListViewWidget {
             .pixel_size(16)
             .css_classes(["column-icon", if node.is_directory { "fi" } else { "fl" }])
             .build();
-        cell.append(&icon);
+        if !node.is_directory && crate::ui::pdf_thumbnail::is_pdf(node.item.path(), &node.item.metadata.mime_type) {
+            cell.append(&crate::ui::pdf_thumbnail::widget(node.item.path().to_path_buf(), 16));
+        } else if !node.is_directory && crate::office_thumbnail::is_office_document(node.item.path()) {
+            cell.append(&crate::ui::pdf_thumbnail::office_widget(node.item.path().to_path_buf(), 16));
+        } else {
+            cell.append(&icon);
+        }
 
         // Name Label
         let label = gtk4::Label::builder()
@@ -751,13 +757,13 @@ impl HierarchicalListViewWidget {
         )
     }
 
-    const fn resolve_icon_name(item: &FileItem) -> &'static str {
+    fn resolve_icon_name(item: &FileItem) -> &'static str {
         if item.is_dir() {
-            "folder-symbolic"
+            crate::ui::icons::grid_view::folder_icon_for_path(item.path())
         } else if item.is_symlink() && item.symlink_target.is_none() {
             "emblem-unreadable"
         } else {
-            "text-x-generic-symbolic"
+            "findx-document-color"
         }
     }
 

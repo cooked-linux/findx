@@ -87,7 +87,7 @@ impl PdfViewport {
             .build();
 
         let btn_prev = gtk4::Button::builder()
-            .icon_name("go-previous-symbolic")
+            .icon_name("findx-go-previous-symbolic")
             .tooltip_text("Previous page (PageUp)")
             .css_classes(["flat", "circular"])
             .sensitive(false)
@@ -100,7 +100,7 @@ impl PdfViewport {
             .build();
 
         let btn_next = gtk4::Button::builder()
-            .icon_name("go-next-symbolic")
+            .icon_name("findx-go-next-symbolic")
             .tooltip_text("Next page (PageDown)")
             .css_classes(["flat", "circular"])
             .sensitive(false)

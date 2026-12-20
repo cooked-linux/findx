@@ -129,7 +129,7 @@ impl NavigationCoordinator {
     ) -> Self {
         Self {
             history: RefCell::new(NavigationHistory::new(initial_path)),
-            current_mode: RefCell::new(ViewMode::Columns),
+            current_mode: RefCell::new(ViewMode::default()),
             on_path_changed: RefCell::new(Vec::new()),
             on_selection_changed: RefCell::new(Vec::new()),
             on_rename_requested: std::rc::Rc::new(RefCell::new(Vec::new())),
@@ -744,7 +744,7 @@ mod tests {
         assert_eq!(coordinator.current_path(), PathBuf::from("/tmp"));
         assert!(!coordinator.can_go_back());
         assert!(!coordinator.can_go_forward());
-        assert_eq!(coordinator.view_mode(), ViewMode::Columns);
+        assert_eq!(coordinator.view_mode(), ViewMode::Icons);
         assert_eq!(coordinator.selection(), None);
     }
 

@@ -660,11 +660,34 @@ impl PreviewGenerator for FallbackGenerator {
             .unwrap_or_default()
             .to_string();
 
-        let file_size = meta.len();
+        let (item_count, file_size) = if meta.is_dir() {
+            let path = req.path.clone();
+            let (sender, receiver) = async_channel::bounded(1);
+            std::thread::spawn(move || {
+                let count = std::fs::read_dir(&path)
+                    .ok()
+                    .map(|entries| entries.filter_map(std::result::Result::ok).count());
+                let size = walkdir::WalkDir::new(path)
+                    .follow_links(false)
+                    .into_iter()
+                    .filter_map(std::result::Result::ok)
+                    .filter(|entry| entry.file_type().is_file())
+                    .filter_map(|entry| entry.metadata().ok())
+                    .fold(0u64, |total, metadata| total.saturating_add(metadata.len()));
+                let _ = sender.send_blocking((count, size));
+            });
+            receiver.recv().await.unwrap_or((None, 0))
+        } else {
+            (None, meta.len())
+        };
         let modified = meta.modified().ok();
-        let icon_name = shared::models::MimeCategory::from_mime_str(&req.mime_type)
-            .icon_name()
-            .to_string();
+        let icon_name = if meta.is_dir() {
+            "findx-folder-color".to_string()
+        } else {
+            shared::models::MimeCategory::from_mime_str(&req.mime_type)
+                .icon_name()
+                .to_string()
+        };
 
         Ok(PreviewPayload::FallbackCard(FallbackCardData {
             path: req.path.clone(),
@@ -673,6 +696,7 @@ impl PreviewGenerator for FallbackGenerator {
             mime_type: req.mime_type.clone(),
             modified,
             icon_name,
+            item_count,
         }))
     }
 }

@@ -99,7 +99,7 @@ impl PreviewPaneWidget {
 
         let copy_btn = gtk4::Button::builder()
             .label("Copy Path")
-            .icon_name("edit-copy")
+            .icon_name("findx-edit-copy-symbolic")
             .css_classes(["preview-action-btn"])
             .build();
 
@@ -185,9 +185,9 @@ impl PreviewPaneWidget {
             let icon_name = if meta.kind.contains("PDF") {
                 "x-office-document"
             } else if meta.kind.contains("Image") {
-                "image-x-generic"
+                "findx-image-x-generic-symbolic"
             } else {
-                "text-x-generic"
+                "findx-text-x-generic-symbolic"
             };
             self.image_view.set_fallback_icon(icon_name);
         }
@@ -225,7 +225,8 @@ impl PreviewPaneWidget {
                 if let Some(thumb) = thumbnail_path {
                     self.image_view.set_image_path(thumb);
                 } else {
-                    self.image_view.set_fallback_icon("text-x-generic");
+                    self.image_view
+                        .set_fallback_icon("findx-text-x-generic-symbolic");
                 }
                 self.preview_stack.set_visible_child_name("image");
             }

@@ -331,7 +331,7 @@ impl ExtendedAttributesService {
         if let Some(color) = color_opt {
             if tags.is_empty() {
                 tags.push(FileTag::new(color.display_name(), Some(color)));
-            } else if tags[0].color.is_none() {
+            } else if !tags.iter().any(|tag| tag.color.is_some()) {
                 tags[0].color = Some(color);
             }
         }

@@ -70,18 +70,11 @@ impl ColorSwatchBar {
             buttons_map.insert(color, btn.clone());
             initial_states.insert(color, SwatchState::Inactive);
 
-            let states_weak = Rc::downgrade(&states_rc);
-            let callbacks_weak = Rc::downgrade(&callbacks_rc);
-            let btn_clone = btn.clone();
-
-            btn.connect_clicked(move |_| {
-                let Some(states) = states_weak.upgrade() else {
-                    return;
-                };
-                let Some(callbacks) = callbacks_weak.upgrade() else {
-                    return;
-                };
-
+            // The menu keeps the widget alive after the Rust wrapper goes out
+            // of scope, so the button must retain its state and callbacks.
+            let states = Rc::clone(&states_rc);
+            let callbacks = Rc::clone(&callbacks_rc);
+            btn.connect_clicked(move |button| {
                 let current = states
                     .borrow()
                     .get(&color)
@@ -95,7 +88,7 @@ impl ColorSwatchBar {
                 };
 
                 states.borrow_mut().insert(color, next_state);
-                Self::apply_button_css(&btn_clone, next_state);
+                Self::apply_button_css(button, next_state);
 
                 let cbs = callbacks.borrow();
                 for cb in cbs.iter() {

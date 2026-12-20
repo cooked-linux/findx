@@ -52,7 +52,7 @@ pub struct SidebarItem {
     pub id: String,
     /// Human-readable title displayed in the row.
     pub display_name: String,
-    /// Freedesktop symbolic icon name (e.g. "user-home-symbolic", "drive-removable-media-symbolic").
+    /// GTK icon name (e.g. "findx-user-home-symbolic", "findx-drive-removable-media-symbolic").
     pub icon_name: String,
     /// Domain-specific entry classification.
     pub kind: SidebarEntryKind,

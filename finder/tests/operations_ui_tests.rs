@@ -165,31 +165,31 @@ fn test_format_transfer_metrics_scenarios() {
 fn test_operation_kind_icons() {
     assert_eq!(
         operation_kind_icon(OperationKind::Copy),
-        "folder-copy-symbolic"
+        "findx-folder-copy-symbolic"
     );
     assert_eq!(
         operation_kind_icon(OperationKind::Move),
-        "edit-cut-symbolic"
+        "findx-edit-cut-symbolic"
     );
     assert_eq!(
         operation_kind_icon(OperationKind::Trash),
-        "user-trash-symbolic"
+        "findx-user-trash-symbolic"
     );
     assert_eq!(
         operation_kind_icon(OperationKind::Delete),
-        "user-trash-symbolic"
+        "findx-user-trash-symbolic"
     );
     assert_eq!(
         operation_kind_icon(OperationKind::Duplicate),
-        "folder-copy-symbolic"
+        "findx-folder-copy-symbolic"
     );
     assert_eq!(
         operation_kind_icon(OperationKind::Restore),
-        "edit-undo-symbolic"
+        "findx-edit-undo-symbolic"
     );
     assert_eq!(
         operation_kind_icon(OperationKind::Compress),
-        "package-x-generic-symbolic"
+        "findx-package-x-generic-symbolic"
     );
 }
 
@@ -244,15 +244,15 @@ fn test_guess_icon_for_path_extensions() {
     assert_eq!(guess_icon_for_path(Path::new("folder"), true), "folder");
     assert_eq!(
         guess_icon_for_path(Path::new("photo.jpg"), false),
-        "image-x-generic"
+        "findx-image-x-generic-symbolic"
     );
     assert_eq!(
         guess_icon_for_path(Path::new("movie.mkv"), false),
-        "video-x-generic"
+        "findx-video-x-generic-symbolic"
     );
     assert_eq!(
         guess_icon_for_path(Path::new("song.mp3"), false),
-        "audio-x-generic"
+        "findx-audio-x-generic-symbolic"
     );
     assert_eq!(
         guess_icon_for_path(Path::new("manual.pdf"), false),
@@ -260,7 +260,7 @@ fn test_guess_icon_for_path_extensions() {
     );
     assert_eq!(
         guess_icon_for_path(Path::new("archive.zip"), false),
-        "package-x-generic"
+        "findx-package-x-generic-symbolic"
     );
     assert_eq!(
         guess_icon_for_path(Path::new("main.rs"), false),
@@ -268,7 +268,7 @@ fn test_guess_icon_for_path_extensions() {
     );
     assert_eq!(
         guess_icon_for_path(Path::new("unknown.xyz"), false),
-        "text-x-generic"
+        "findx-text-x-generic-symbolic"
     );
 }
 

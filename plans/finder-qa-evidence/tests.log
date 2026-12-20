@@ -1,0 +1,617 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.98s
+     Running unittests src/lib.rs (target/debug/deps/finder-2f7a3e68fdb35928)
+
+running 256 tests
+test app::tests::test_parse_cli_args_empty ... ok
+test app::tests::test_parse_cli_args_new_window_and_path ... ok
+test app::tests::test_resolve_target_path_absolute ... ok
+test app::tests::test_resolve_target_path_relative ... ok
+test app::tests::test_parse_cli_args_path ... ok
+test app::tests::test_parse_cli_args_version ... ok
+test archive::naming::tests::test_different_archive_format_extensions ... ok
+test archive::naming::tests::test_multi_item_default_naming ... ok
+test archive::naming::tests::test_collision_incrementing ... ok
+test archive::naming::tests::test_single_directory_naming ... ok
+test archive::naming::tests::test_single_hidden_file_naming ... ok
+test archive::naming::tests::test_single_compound_extension_stripping ... ok
+test archive::naming::tests::test_single_file_with_extension_stripping ... ok
+test archive::worker::tests::test_disk_space_check_insufficient_space ... ok
+test archive::naming::tests::test_staging_path_structure ... ok
+test archive::worker::tests::test_preflight_scanner_accurate_calculation ... ok
+test archive::worker::tests::test_atomic_rename_promotes_staging_to_final ... ok
+test archive::writer::tests::test_cancellation_during_write ... ok
+Archive:  /tmp/.tmpceb7AS/test.zip
+    testing: hello.txt                OK
+No errors detected in compressed data of /tmp/.tmpceb7AS/test.zip.
+test archive::writer::tests::test_preservation_of_empty_subdirectories ... ok
+test archive::worker::tests::test_cancellation_mid_write_cleans_up_staging_file ... ok
+test bookmarks::tests::test_default_places_non_empty ... ok
+test archive::writer::tests::test_non_ascii_filename_preservation ... ok
+test bookmarks::tests::test_parse_bookmarks_percent_encoded ... ok
+test bookmarks::tests::test_parse_bookmarks_basic ... ok
+test bookmarks::tests::test_roundtrip_serialization ... ok
+test breadcrumbs::config::tests::test_finder_preferences_default ... ok
+test breadcrumbs::config::tests::test_finder_preferences_roundtrip ... ok
+test breadcrumbs::layout::tests::test_layout_segments_collapse_narrow ... ok
+test breadcrumbs::layout::tests::test_layout_segments_fit_wide ... ok
+test breadcrumbs::layout::tests::test_layout_segments_two_items_no_collapse ... ok
+test breadcrumbs::models::tests::test_lineage_directory ... ok
+hello.txt
+test breadcrumbs::models::tests::test_lineage_file_leaf ... ok
+test breadcrumbs::models::tests::test_lineage_root ... ok
+test archive::writer::tests::test_preservation_of_symlink_records_without_cyclic_traversal ... ok
+test breadcrumbs::models::tests::test_resolve_folder_icon ... ok
+test breadcrumbs::uri::tests::test_parse_uri_list_basic ... ok
+test breadcrumbs::uri::tests::test_parse_uri_list_comments_and_blank_lines ... ok
+test breadcrumbs::uri::tests::test_parse_uri_list_percent_encoded_spaces_and_utf8 ... ok
+test breadcrumbs::models::tests::test_lineage_explicit_selection ... ok
+test coordinator::tests::test_coordinator_initial_state ... ok
+test coordinator::tests::test_coordinator_navigation_and_callbacks ... ok
+test grouping::config::tests::test_collapsed_group_toggle ... ok
+test grouping::config::tests::test_directory_group_settings_default ... ok
+hello.txt
+test grouping::config::tests::test_json_roundtrip_spec_format ... ok
+test coordinator::tests::test_coordinator_rename_requested_callback ... ok
+test coordinator::tests::test_coordinator_clipboard_and_operations ... ok
+test grouping::kind::tests::test_classify_applications ... ok
+test grouping::date::tests::test_date_binning_boundaries ... ok
+test grouping::kind::tests::test_classify_archives ... ok
+test grouping::kind::tests::test_classify_developer_source ... ok
+test grouping::date::tests::test_duration_until_midnight ... ok
+test grouping::kind::tests::test_classify_documents ... ok
+test grouping::kind::tests::test_classify_folders ... ok
+test grouping::kind::tests::test_classify_media ... ok
+test grouping::kind::tests::test_classify_other ... ok
+test grouping::pipeline::tests::test_collapsed_group_flagging ... ok
+test grouping::pipeline::tests::test_omit_empty_groups ... ok
+test grouping::size::tests::test_size_binning ... ok
+test history::tests::test_navigation_history_clears_forward_on_new_navigation ... ok
+test grouping::pipeline::tests::test_group_and_sort_by_kind ... ok
+test history::tests::test_navigation_history_initial_state ... ok
+test history::tests::test_navigation_history_linear_transitions ... ok
+test metadata::aggregate::tests::test_aggregate_empty_selection ... ok
+test history::tests::test_navigation_history_max_depth_cap ... ok
+test history::tests::test_navigation_history_noop_on_current_path ... ok
+hello.txt
+test metadata::extract::tests::test_extract_deep_metadata_regular_file ... ok
+test archive::writer::tests::test_create_valid_archives_all_formats ... ok
+test metadata::aggregate::tests::test_aggregate_mixed_batch_10_items ... ok
+test metadata::extract::tests::test_format_symbolic_mode ... ok
+test metadata::extract::tests::test_extract_deep_metadata_symlink ... ok
+test metadata::tags_sync::tests::test_remove_file_tags ... ok
+test metadata::tags_sync::tests::test_sync_empty_tags_removes_entry ... ok
+test metadata::tags_sync::tests::test_sync_and_query_tags ... ok
+test metadata::xattr::tests::test_origin_urls_lifecycle ... ok
+test metadata::xattr::tests::test_comment_lifecycle ... ok
+test operations::conflict::detector::tests::test_collision_detection_cycle_prevention ... ok
+test metadata::xattr::tests::test_tags_lifecycle ... ok
+test operations::conflict::detector::tests::test_collision_detection_directory_collision ... ok
+test operations::conflict::detector::tests::test_collision_detection_no_collision ... ok
+test operations::conflict::resolver::tests::test_resolver_apply_to_all ... ok
+test operations::conflict::detector::tests::test_collision_detection_relative_time_newer_older_identical ... ok
+test metadata::xattr::tests::test_fallback_sqlite_storage ... ok
+test operations::conflict::resolver::tests::test_resolver_keep_both ... ok
+test operations::conflict::resolver::tests::test_resolver_merge ... ok
+test operations::conflict::resolver::tests::test_resolver_replace_rollback_on_cancellation ... ok
+test operations::conflict::resolver::tests::test_resolver_skip_and_stop ... ok
+test operations::conflict::resolver::tests::test_resolver_replace_with_staging ... ok
+test operations::folder_size::cache::tests::test_cache_l1_hit_and_miss ... ok
+test operations::folder_size::cache::tests::test_cache_ancestor_invalidation ... ok
+test operations::folder_size::cache::tests::test_cache_stale_invalidation ... ok
+test operations::folder_size::manager::tests::test_manager_cancellation ... ok
+test operations::folder_size::scanner::tests::test_calculate_folder_size_cancellation ... ok
+test operations::folder_size::scanner::tests::test_calculate_folder_size_symlink_does_not_recurse ... ok
+test operations::folder_size::cache::tests::test_cache_persistent_sqlite_reload ... ok
+test operations::folder_size::scanner::tests::test_calculate_folder_size_with_hardlinks_and_deduplication ... ok
+test operations::folder_size::manager::tests::test_manager_request_concurrent_directories ... ok
+test operations::merge::tests::test_directory_merge_cycle_prevention ... ok
+test metadata::extract::tests::test_extract_deep_metadata_pdf_document ... ok
+test operations::naming::tests::test_keep_both_case_insensitive ... ok
+test operations::naming::tests::test_keep_both_compound_extension ... ok
+test operations::naming::tests::test_keep_both_existing_counter ... ok
+test operations::naming::tests::test_keep_both_increments_past_collisions ... ok
+test operations::naming::tests::test_keep_both_no_extension ... ok
+test operations::naming::tests::test_keep_both_simple ... ok
+test operations::preflight::tests::test_preflight_cancellation ... ok
+test operations::merge::tests::test_directory_merge_overlapping_trees ... ok
+test operations::preflight::tests::test_preflight_statvfs_insufficient_space_detection ... ok
+test operations::preflight::tests::test_preflight_file_counting_and_bytes ... ok
+test operations::recovery::tests::test_cleanup_orphaned_transfers ... ok
+test operations::recovery::tests::test_save_load_checkpoint_and_clear_recovery_state ... ok
+test operations::transfer::tests::test_atomic_move_success ... ok
+test operations::queue::tests::test_queue_serial_execution_and_pause_resume ... ok
+test operations::transfer::tests::test_copy_file_cancellation_cleanup ... ok
+test operations::transfer::tests::test_copy_file_5mb_with_progress ... ok
+test operations::worker::tests::test_worker_with_conflict_arbiter_keep_both ... ok
+test operations::worker::tests::test_worker_with_conflict_arbiter_skip ... ok
+test quicklook::engine::tests::test_engine_failsafe_fallback_on_error ... ok
+test operations::worker::tests::test_worker_batch_copy_50_files ... ok
+test quicklook::engine::tests::test_engine_fast_path_thumbnail ... ok
+test operations::folder_size::watcher::tests::test_watcher_move_invalidates_both_source_and_destination ... ok
+test quicklook::generator::tests::test_fallback_generator ... ok
+test quicklook::generator::tests::test_image_generator_dimensions ... ok
+test quicklook::engine::tests::test_engine_monotonic_cancellation_10_rapid_requests ... ok
+test quicklook::generator::tests::test_source_code_generator_truncation ... ok
+test quicklook::engine::tests::test_engine_single_request_success ... ok
+test quicklook::sandbox::tests::test_has_bubblewrap_detection ... ok
+test quicklook::generator::tests::test_source_code_generator_highlighting ... ok
+test quicklook::sandbox::tests::test_sandbox_benign_command ... FAILED
+test quicklook::sandbox::tests::test_sandbox_nonzero_exit ... ok
+test quicklook::sandbox::tests::test_sandbox_timeout_kill ... FAILED
+test search::executor::tests::test_cancellation_active_state ... ok
+test search::executor::tests::test_content_search_snippet_extraction ... ok
+test search::executor::tests::test_inode_cycle_prevention ... ok
+test search::highlight::tests::test_case_insensitive_casing_preservation ... ok
+test search::executor::tests::test_five_rapid_queries_cancellation ... ok
+test search::highlight::tests::test_escape_pango ... ok
+test search::highlight::tests::test_highlight_with_xml_entities ... ok
+test search::highlight::tests::test_overlapping_keywords_merge ... ok
+test search::highlight::tests::test_snippet_highlighting ... ok
+test search::parser::tests::test_fts5_match_expression ... ok
+test search::parser::tests::test_multi_token_parsing ... ok
+test search::parser::tests::test_matches_attributes ... ok
+test search::parser::tests::test_not_keyword_negation ... ok
+test search::parser::tests::test_unclosed_quotes ... ok
+test search::parser::tests::test_wildcard_parsing ... ok
+test search::scope::tests::test_history_atomic_save_and_load ... ok
+test search::scope::tests::test_history_max_20_entries ... ok
+test search::scope::tests::test_history_clear ... ok
+test search::parser::tests::test_malformed_syntax_resilience ... ok
+test search::scope::tests::test_history_record_deduplication_and_mru ... ok
+test search::scope::tests::test_scope_bar_state_defaults_and_toggles ... ok
+test search::types::tests::test_search_result_item_dir_to_file_item ... ok
+test search::types::tests::test_search_mode_serialization ... ok
+test search::types::tests::test_search_result_item_to_file_item ... ok
+test search::types::tests::test_search_scope_and_mode_defaults ... ok
+test search::types::tests::test_size_filter_matches ... ok
+test search::types::tests::test_search_scope_serialization ... ok
+test service::tests::test_file_manager_service_invalid_uri_error ... ok
+test service::tests::test_file_manager_service_show_folders_routing ... ok
+test service::tests::test_file_manager_service_show_item_properties ... ok
+test sidebar::config::tests::test_serde_roundtrip ... ok
+test service::tests::test_file_manager_service_show_items_percent_encoded ... ok
+test sidebar::config::tests::test_set_section_collapsed ... ok
+test sidebar::config::tests::test_sidebar_config_default ... ok
+test sidebar::tags::tests::test_resolve_tag_color_css ... ok
+test sidebar::tags::tests::test_tag_to_sidebar_item ... ok
+test sidebar::tags::tests::test_canonical_tags_count_and_colors ... ok
+test sidebar::volumes::tests::test_unescape_octal ... ok
+test sidebar::volumes::tests::test_parse_mount_lines ... ok
+test smart_folders::builder::tests::test_add_and_remove_slices ... ok
+test smart_folders::builder::tests::test_default_builder_is_valid ... ok
+test smart_folders::builder::tests::test_invalid_name_slice_produces_warning ... ok
+test smart_folders::builder::tests::test_size_and_date_defaults ... ok
+test smart_folders::builder::tests::test_nested_groups_and_indexing ... ok
+test smart_folders::compiler::tests::test_invalid_kind_is_skipped_with_warning ... ok
+test smart_folders::compiler::tests::test_kind_and_recent_date_compilation ... ok
+test smart_folders::compiler::tests::test_any_name_or_tag_compilation ... ok
+test smart_folders::compiler::tests::test_missing_scope_is_excluded ... ok
+test smart_folders::compiler::tests::test_none_size_compilation ... ok
+test smart_folders::engine::tests::test_file_item_from_path_reads_metadata ... ok
+test smart_folders::engine::tests::test_stale_query_is_cancelled ... ok
+test smart_folders::live::tests::test_apply_event_removes_deleted_paths ... ok
+test smart_folders::engine::tests::test_engine_scans_filesystem_fallback ... ok
+test smart_folders::storage::tests::test_atomic_save_and_load_round_trip ... ok
+test smart_folders::engine::tests::test_engine_combines_fts_and_filesystem_results ... ok
+test smart_folders::storage::tests::test_delete_saved_search ... ok
+test smart_folders::storage::tests::test_collision_renaming_and_idempotent_resave ... ok
+test smart_folders::storage::tests::test_corrupt_json_rejected_and_skipped ... ok
+test smart_folders::storage::tests::test_name_sanitization ... ok
+test sorting::comparator::tests::test_folders_first_precedence ... ok
+test sorting::comparator::tests::test_sort_by_size_descending ... ok
+test smart_folders::storage::tests::test_schema_version_validation ... ok
+test sorting::comparator::tests::test_natural_sort_ordering ... ok
+test ui::columns::preview_column::tests::test_format_byte_size ... ok
+test ui::columns::preview_column::tests::test_format_exact_bytes ... ok
+test ui::icons::grid_view::tests::test_icon_grid_defaults ... ok
+test ui::inspector::dialog::tests::test_inspector_mode_equality ... ok
+test ui::inspector::general_page::tests::test_format_dual_size ... ok
+test ui::inspector::general_page::tests::test_rename_and_lock_lifecycle ... ok
+test ui::inspector::icon_custom::tests::test_inspector_icon_folder_lifecycle ... ok
+test ui::inspector::more_info_page::tests::test_format_duration_variants ... ok
+test ui::inspector::permissions_page::tests::test_privilege_bit_conversions ... ok
+test ui::inspector::theme::tests::test_inspector_css_contains_required_classes ... ok
+test ui::list::keyboard::tests::test_map_key_to_list_action ... ok
+test ui::operations::conflict_dialog::tests::test_determine_action_buttons_directory_collision ... ok
+test ui::operations::conflict_dialog::tests::test_determine_action_buttons_file_collision ... ok
+test ui::operations::conflict_dialog::tests::test_determine_age_badges ... ok
+test ui::operations::progress_dialog::tests::test_format_operation_title ... ok
+test ui::operations::progress_dialog::tests::test_format_transfer_metrics ... ok
+test ui::columns::keyboard::tests::test_map_key_to_column_action ... ok
+test ui::operations::progress_dialog::tests::test_is_large_operation ... ok
+test ui::operations::progress_dialog::tests::test_operation_kind_icon ... ok
+test ui::inspector::icon_custom::tests::test_inspector_icon_multi_selection_aggregation ... ok
+test ui::quicklook::carousel::tests::test_carousel_navigation_and_boundaries ... ok
+test ui::operations::theme::tests::test_operations_css_classes ... ok
+test ui::quicklook::carousel::tests::test_carousel_single_file ... ok
+test ui::quicklook::prefs::tests::test_config_dimension_clamping ... ok
+test ui::quicklook::prefs::tests::test_config_serde_roundtrip ... ok
+test ui::quicklook::viewports::media_view::tests::test_format_media_duration ... ok
+test ui::quicklook::viewports::code_view::tests::test_html_to_pango_markup_conversion ... ok
+test ui::tagging::badges::tests::test_cache_insertion_retrieval_and_invalidation ... ok
+test ui::quicklook::theme::tests::test_quicklook_css_contains_all_classes ... ok
+test ui::tagging::menu::tests::test_multi_selection_summary_computation ... ok
+test ui::tagging::pill_editor::tests::test_filter_autocomplete_tags_prefix_matching ... ok
+test ui::tagging::pill_editor::tests::test_tokenize_tag_input_single_and_multiple ... ok
+test ui::tagging::pill_editor::tests::test_sqlite_autocomplete_query ... ok
+test ui::tagging::sidebar_filter::tests::test_query_matching_tag_paths_from_sqlite ... ok
+test ui::tagging::sidebar_filter::tests::test_virtual_path_helpers ... ok
+test ui::tagging::swatches::tests::test_swatch_colors_count_and_mapping ... ok
+test ui::tagging::theme::tests::test_tagging_css_classes ... ok
+test ui::theme::tests::test_finder_css_contains_core_classes ... ok
+test ui::view_mode::tests::test_view_mode_defaults_and_strings ... ok
+test ui::window::tests::test_map_key_to_window_action_file_operations ... ok
+test ui::window::tests::test_map_key_to_window_action_navigation ... ok
+test undo::inversion::tests::test_copy_inverse_sends_to_trash ... ok
+test undo::inversion::tests::test_move_inverse_conflict_handling ... ok
+test undo::inversion::tests::test_move_inverse_inode_mismatch_fails ... ok
+test undo::inversion::tests::test_move_inverse_success ... ok
+test undo::inversion::tests::test_new_folder_with_selection_inverse ... ok
+test undo::inversion::tests::test_redo_forward_execution ... ok
+test ui::tagging::sidebar_filter::tests::test_query_tagged_files_with_actual_files ... ok
+test undo::inversion::tests::test_trash_inverse_restoration ... ok
+test undo::journal::tests::test_journal_discards_transactions_with_missing_destination_files ... ok
+test undo::journal::tests::test_journal_pruning_older_than_7_days ... ok
+test undo::manager::tests::test_purge_records_matching ... ok
+test undo::journal::tests::test_journal_save_and_load_roundtrip ... ok
+test ui::tagging::menu::tests::test_batch_tagging_menu_5_files ... ok
+test undo::manager::tests::test_undo_manager_max_depth_capping ... ok
+test undo::manager::tests::test_undo_manager_sequence_and_clearing_redo ... ok
+test views::columns::loader::tests::test_column_watcher_cancellation ... ok
+test views::columns::models::tests::test_column_view_model_clamping ... ok
+test views::columns::models::tests::test_preview_column ... ok
+test views::columns::loader::tests::test_read_directory_permission_denied ... ok
+test views::columns::models::tests::test_selection_updates_expanded_flag ... ok
+test views::columns::loader::tests::test_read_directory_sorting_and_kinds ... ok
+test operations::folder_size::watcher::tests::test_watcher_rapid_sequential_writes_trigger_single_invalidation ... ok
+
+failures:
+
+---- quicklook::sandbox::tests::test_sandbox_benign_command stdout ----
+
+thread 'quicklook::sandbox::tests::test_sandbox_benign_command' (210) panicked at finder/src/quicklook/sandbox.rs:251:9:
+Expected echo command to succeed in sandbox: Err(Sandbox { path: "/tmp/.tmpimhtBO", message: "Process '/bin/echo' exited with exit status: 1: bwrap: loopback: Failed to create NETLINK_ROUTE socket: Operation not permitted" })
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- quicklook::sandbox::tests::test_sandbox_timeout_kill stdout ----
+
+thread 'quicklook::sandbox::tests::test_sandbox_timeout_kill' (214) panicked at finder/src/quicklook/sandbox.rs:276:22:
+Expected QuickLookError::Timeout, got: Sandbox { path: "/tmp/.tmpkdVFbj", message: "Process '/bin/sleep' exited with exit status: 1: bwrap: loopback: Failed to create NETLINK_ROUTE socket: Operation not permitted" }
+
+
+failures:
+    quicklook::sandbox::tests::test_sandbox_benign_command
+    quicklook::sandbox::tests::test_sandbox_timeout_kill
+
+test result: FAILED. 254 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.30s
+
+error: test failed, to rerun pass `-p finder --lib`
+     Running unittests src/main.rs (target/debug/deps/finder-e6c51e0f607f9f06)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/columns_tests.rs (target/debug/deps/columns_tests-a8176039e68d8898)
+
+running 7 tests
+test test_format_system_time ... ok
+test test_keyboard_navigation_mapping ... ok
+test test_format_byte_size_and_exact_bytes ... ok
+test test_virtualization_threshold_constant ... ok
+test test_column_view_model_stack_truncation_logic ... ok
+test test_stat_file_item_and_broken_symlink ... ok
+test test_gtk_widget_auto_fit_and_container ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/conflict_tests.rs (target/debug/deps/conflict_tests-f6d5a45ba2a74e57)
+
+running 5 tests
+test test_resolver_staging_rollback_on_failure ... ok
+test test_recursive_directory_merge_newer_older ... ok
+test test_naming_auto_increment_and_case_sensitivity ... ok
+test test_conflict_detection_and_relative_mtime ... ok
+test test_worker_interactive_conflict_keep_both_and_apply_to_all ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/file_ops.rs (target/debug/deps/file_ops-ef35d8dc092e5953)
+
+running 5 tests
+test test_conflict_resolution_modes ... ok
+test test_async_folder_size_with_hardlinks ... ok
+test test_transactional_undo_redo ... ok
+test test_operation_pause_resume_cancel ... ok
+test test_batch_copy_reflink_and_data_integrity ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/folder_size_tests.rs (target/debug/deps/folder_size_tests-de20ddfa895c55b6)
+
+running 6 tests
+test test_physical_block_allocation_and_hardlink_deduplication ... ok
+test test_folder_size_models_and_formatting ... ok
+test test_unreadable_subdirectories_gracefully_skipped ... ok
+test test_two_tier_cache_lru_and_persistent_sqlite ... ok
+test test_manager_concurrent_requests_and_fast_path ... ok
+test test_watcher_inotify_cooldown_debouncer ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s
+
+     Running tests/grouping_tests.rs (target/debug/deps/grouping_tests-0d1daad8acb784fd)
+
+running 6 tests
+test test_date_binning_boundaries ... ok
+test test_mime_kind_categorization ... ok
+test test_group_settings_persistence ... ok
+test test_natural_sort_ordering ... ok
+test test_size_binning_categories ... ok
+test test_benchmark_partitioning_10000_items ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+     Running tests/history_tests.rs (target/debug/deps/history_tests-bf709c9ed3142f07)
+
+running 5 tests
+test test_history_clears_forward_on_new_path ... ok
+test test_history_transitions ... ok
+test test_history_deep_cap_at_100 ... ok
+test test_history_noop_on_current_path ... ok
+test test_window_shortcut_key_mapping ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/inspector_tests.rs (target/debug/deps/inspector_tests-fc9c175298c743ea)
+
+running 10 tests
+test test_inspector_general_format_dual_size ... ok
+test test_inspector_general_atomic_rename ... ok
+test test_inspector_general_format_time ... ok
+test test_inspector_general_locked_toggle ... ok
+test test_inspector_hide_extension_xattr ... ok
+test test_inspector_icon_folder_custom_icon_lifecycle ... ok
+test test_inspector_more_info_format_duration ... ok
+test test_inspector_permissions_privilege_conversions ... ok
+test test_inspector_gtk_window_instantiation ... ok
+test test_inspector_icon_multi_selection_aggregation_metrics ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/integration_tests.rs (target/debug/deps/integration_tests-92ab72e1771ae27a)
+
+running 5 tests
+test test_cli_argument_parsing_and_resolution ... ok
+test test_window_keyboard_action_mapping ... ok
+test test_gtk_window_view_switching_and_navigation ... ok
+test test_dbus_show_folders_and_items_uri_routing ... ok
+test test_coordinator_lifecycle_and_history_transitions ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+
+     Running tests/list_view_tests.rs (target/debug/deps/list_view_tests-bd59cfb5bffce3cf)
+
+running 5 tests
+test test_expansion_state_serialization ... ok
+test test_lru_watch_pool_eviction ... ok
+test test_node_flattening_and_index_mapping ... ok
+test test_symlink_loop_cycle_detection ... ok
+test test_recursive_expansion_depth_ceiling ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/operations_tests.rs (target/debug/deps/operations_tests-d6dfc7704a5fe7d7)
+
+running 5 tests
+test test_operations_pause_resume_responsiveness ... ok
+test test_operations_cancellation_cleanup_responsiveness ... ok
+test test_operations_queue_concurrency_throttle_and_ordering ... ok
+test test_operations_batch_copy_reflink_and_streaming ... ok
+test test_operations_preflight_10000_items ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.22s
+
+     Running tests/operations_ui_tests.rs (target/debug/deps/operations_ui_tests-4ba8743d7350cb4d)
+
+running 10 tests
+test test_determine_age_badges_all_variants ... ok
+test test_determine_action_buttons_file_and_directory ... ok
+test test_format_modified_time_handling ... ok
+test test_format_operation_title_comprehensive ... ok
+test test_format_transfer_metrics_scenarios ... ok
+test test_operation_kind_icons ... FAILED
+test test_guess_icon_for_path_extensions ... FAILED
+test test_is_large_operation_thresholds ... ok
+test test_operations_theme_css_contains_all_classes ... ok
+test test_gtk_operations_ui_components ... ok
+
+failures:
+
+---- test_operation_kind_icons stdout ----
+
+thread 'test_operation_kind_icons' (473) panicked at finder/tests/operations_ui_tests.rs:166:5:
+assertion `left == right` failed
+  left: "findx-folder-copy-symbolic"
+ right: "folder-copy-symbolic"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- test_guess_icon_for_path_extensions stdout ----
+
+thread 'test_guess_icon_for_path_extensions' (471) panicked at finder/tests/operations_ui_tests.rs:245:5:
+assertion `left == right` failed
+  left: "findx-image-x-generic-symbolic"
+ right: "image-x-generic"
+
+
+failures:
+    test_guess_icon_for_path_extensions
+    test_operation_kind_icons
+
+test result: FAILED. 8 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p finder --test operations_ui_tests`
+     Running tests/path_bar_tests.rs (target/debug/deps/path_bar_tests-71fb33bea0877cdd)
+
+running 12 tests
+test test_ancestry_segment_decomposition_directory ... ok
+test test_ancestry_segment_decomposition_file_leaf ... FAILED
+test test_ancestry_segment_decomposition_root ... FAILED
+test test_ancestry_segment_decomposition_explicit_selection ... FAILED
+test test_map_key_to_window_action_toggle_path_bar ... ok
+test test_overflow_collapse_calculation_narrow ... ok
+test test_overflow_collapse_calculation_wide ... ok
+test test_overflow_collapse_two_or_fewer_segments_never_collapses ... ok
+test test_preferences_persistence_roundtrip ... ok
+test test_uri_drop_string_parsing ... ok
+test test_percent_decode_helper ... ok
+test test_folder_and_file_icon_resolution ... FAILED
+
+failures:
+
+---- test_ancestry_segment_decomposition_file_leaf stdout ----
+
+thread 'test_ancestry_segment_decomposition_file_leaf' (481) panicked at finder/tests/path_bar_tests.rs:87:5:
+assertion `left == right` failed
+  left: "findx-text-x-generic-symbolic"
+ right: "text-x-generic-symbolic"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- test_ancestry_segment_decomposition_root stdout ----
+
+thread 'test_ancestry_segment_decomposition_root' (482) panicked at finder/tests/path_bar_tests.rs:24:5:
+assertion `left == right` failed
+  left: "findx-drive-harddisk-symbolic"
+ right: "drive-harddisk-symbolic"
+
+---- test_ancestry_segment_decomposition_explicit_selection stdout ----
+
+thread 'test_ancestry_segment_decomposition_explicit_selection' (480) panicked at finder/tests/path_bar_tests.rs:109:5:
+assertion `left == right` failed
+  left: "findx-application-pdf-symbolic"
+ right: "application-pdf-symbolic"
+
+---- test_folder_and_file_icon_resolution stdout ----
+
+thread 'test_folder_and_file_icon_resolution' (483) panicked at finder/tests/path_bar_tests.rs:324:5:
+assertion `left == right` failed
+  left: "findx-folder-music-symbolic"
+ right: "folder-music-symbolic"
+
+
+failures:
+    test_ancestry_segment_decomposition_explicit_selection
+    test_ancestry_segment_decomposition_file_leaf
+    test_ancestry_segment_decomposition_root
+    test_folder_and_file_icon_resolution
+
+test result: FAILED. 8 passed; 4 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p finder --test path_bar_tests`
+     Running tests/previews_inspect.rs (target/debug/deps/previews_inspect-809a5016c6da57d1)
+
+running 7 tests
+test test_4_deep_metadata_and_posix_statx_extraction ... ok
+test test_5_extended_attributes_read_write_and_fallback ... ok
+test test_2_quick_look_image_and_exif_normalization ... ok
+test test_6_seven_color_tagging_and_sqlite_index_sync ... ok
+test test_3_bubblewrap_sandbox_isolation_and_timeout_safety ... FAILED
+test test_7_multi_selection_summary_aggregation ... ok
+test test_1_quick_look_text_and_code_highlighting ... ok
+
+failures:
+
+---- test_3_bubblewrap_sandbox_isolation_and_timeout_safety stdout ----
+
+thread 'test_3_bubblewrap_sandbox_isolation_and_timeout_safety' (494) panicked at finder/tests/previews_inspect.rs:150:9:
+Sandboxed echo execution failed: Err(Sandbox { path: "/tmp/.tmpgM7Zw4", message: "Process '/bin/echo' exited with exit status: 1: bwrap: loopback: Failed to create NETLINK_ROUTE socket: Operation not permitted" })
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    test_3_bubblewrap_sandbox_isolation_and_timeout_safety
+
+test result: FAILED. 6 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+error: test failed, to rerun pass `-p finder --test previews_inspect`
+     Running tests/quicklook_ui_tests.rs (target/debug/deps/quicklook_ui_tests-3503883ea0d0e673)
+
+running 2 tests
+test test_quicklook_css_theme_definitions ... ok
+test test_gtk_quicklook_window_and_viewports ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/sidebar_tests.rs (target/debug/deps/sidebar_tests-1f93866bbfdfdb6d)
+
+running 8 tests
+test test_bookmark_entry_display_and_icon_resolutions ... FAILED
+test test_bookmarks_parser_roundtrip_with_special_characters_and_spaces ... ok
+test test_macos_canonical_tag_palette_and_filter_mapping ... ok
+test test_default_places_generation ... ok
+test test_proc_mounts_parser_and_octal_decoding ... ok
+test test_sidebar_config_persistence_and_collapse_toggles ... ok
+test test_sidebar_section_and_item_constructors ... ok
+test test_volume_entry_generation_and_eject_removability ... FAILED
+
+failures:
+
+---- test_bookmark_entry_display_and_icon_resolutions stdout ----
+
+thread 'test_bookmark_entry_display_and_icon_resolutions' (513) panicked at finder/tests/sidebar_tests.rs:63:5:
+assertion `left == right` failed
+  left: "findx-user-home-symbolic"
+ right: "user-home-symbolic"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- test_volume_entry_generation_and_eject_removability stdout ----
+
+thread 'test_volume_entry_generation_and_eject_removability' (520) panicked at finder/tests/sidebar_tests.rs:113:5:
+assertion `left == right` failed
+  left: "findx-drive-removable-media-symbolic"
+ right: "drive-removable-media-symbolic"
+
+
+failures:
+    test_bookmark_entry_display_and_icon_resolutions
+    test_volume_entry_generation_and_eject_removability
+
+test result: FAILED. 6 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p finder --test sidebar_tests`
+     Running tests/smart_folders.rs (target/debug/deps/smart_folders-7c2fe2670322030f)
+
+running 3 tests
+test test_boolean_none_group_matches_complement ... ok
+test test_unsupported_and_corrupt_saved_searches_are_reported ... ok
+test test_smart_folder_round_trip_and_execution ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/tagging_ui_tests.rs (target/debug/deps/tagging_ui_tests-ac507a9642b9a822)
+
+running 4 tests
+test test_tagging_public_api_virtual_paths ... ok
+test test_query_tagged_files_empty_safe ... ok
+test test_multi_selection_summary_and_batch_actions ... ok
+test test_tagging_ui_widgets_instantiation ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/undo_tests.rs (target/debug/deps/undo_tests-a8621f6f18f52558)
+
+running 6 tests
+test test_bounded_50_depth_ring_buffer ... ok
+test test_inode_safety_verification_detects_swapped_file ... ok
+test test_conflict_resolution_strategies_on_inverse ... ok
+test test_freedesktop_trash_restoration_via_trashinfo ... ok
+test test_journal_persistence_and_reconstruction ... ok
+test test_operations_queue_auto_records_to_attached_undo_manager ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: 5 targets failed:
+    `-p finder --lib`
+    `-p finder --test operations_ui_tests`
+    `-p finder --test path_bar_tests`
+    `-p finder --test previews_inspect`
+    `-p finder --test sidebar_tests`

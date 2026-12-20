@@ -14,6 +14,12 @@ pub enum SortColumn {
     /// Ordered alphabetically with natural numerical sequence collation (`file2` < `file10`).
     #[default]
     Name,
+    /// Ordered by last access timestamp.
+    DateLastOpened,
+    /// Ordered by creation timestamp when available.
+    DateAdded,
+    /// Ordered by creation timestamp.
+    DateCreated,
     /// Ordered by modification timestamp.
     DateModified,
     /// Ordered by byte size.
@@ -30,6 +36,9 @@ impl SortColumn {
     pub const fn label(&self) -> &'static str {
         match self {
             Self::Name => "Name",
+            Self::DateLastOpened => "Date Last Opened",
+            Self::DateAdded => "Date Added",
+            Self::DateCreated => "Date Created",
             Self::DateModified => "Date Modified",
             Self::Size => "Size",
             Self::Kind => "Kind",
@@ -115,6 +124,10 @@ pub fn compare_file_items(a: &FileItem, b: &FileItem, criteria: &SortCriteria) -
     // 2. Primary column comparison
     let primary_ord = match criteria.primary {
         SortColumn::Name => natural_cmp(a.file_name(), b.file_name()),
+        SortColumn::DateLastOpened => a.metadata.accessed.cmp(&b.metadata.accessed),
+        SortColumn::DateAdded | SortColumn::DateCreated => {
+            a.metadata.created.cmp(&b.metadata.created)
+        }
         SortColumn::DateModified => {
             let time_a = a.metadata.modified;
             let time_b = b.metadata.modified;

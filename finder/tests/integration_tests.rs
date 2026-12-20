@@ -39,7 +39,7 @@ fn test_coordinator_lifecycle_and_history_transitions() {
     assert_eq!(coordinator.current_path(), base);
     assert!(!coordinator.can_go_back());
     assert!(!coordinator.can_go_forward());
-    assert_eq!(coordinator.view_mode(), ViewMode::Columns);
+    assert_eq!(coordinator.view_mode(), ViewMode::Icons);
 
     // 1. Navigate to Documents
     let docs = base.join("Documents");
@@ -240,13 +240,13 @@ fn test_gtk_window_view_switching_and_navigation() {
     // 1. Initialize window with temporary directory hierarchy
     let win = FinderWindow::with_initial_path(None, &base);
     assert_eq!(win.coordinator.current_path(), base);
-    assert_eq!(win.view_mode(), ViewMode::Columns);
+    assert_eq!(win.view_mode(), ViewMode::Icons);
     assert_eq!(
         win.stack.visible_child_name().as_deref(),
-        Some(ViewMode::Columns.as_str())
+        Some(ViewMode::Icons.as_str())
     );
 
-    // 2. View mode switcher transitions: Columns -> List
+    // 2. View mode switcher transitions: Icons -> List
     win.set_view_mode(ViewMode::List);
     assert_eq!(win.view_mode(), ViewMode::List);
     assert_eq!(

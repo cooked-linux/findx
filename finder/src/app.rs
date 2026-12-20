@@ -141,6 +141,7 @@ impl FinderApp {
         let folder_size_manager = Arc::new(FolderSizeManager::default_manager_fallback());
 
         app.connect_startup(|_| {
+            findx_ui_icons::install();
             crate::ui::theme::install_finder_theme();
         });
 

@@ -90,7 +90,7 @@ impl MediaViewport {
             .build();
 
         let audio_icon = gtk4::Image::builder()
-            .icon_name("audio-x-generic")
+            .icon_name("findx-audio-x-generic-symbolic")
             .pixel_size(128)
             .halign(gtk4::Align::Center)
             .build();
@@ -125,7 +125,7 @@ impl MediaViewport {
             .build();
 
         let btn_play_pause = gtk4::Button::builder()
-            .icon_name("media-playback-start-symbolic")
+            .icon_name("findx-media-playback-start-symbolic")
             .tooltip_text("Play / Pause (Space)")
             .css_classes(["flat", "circular"])
             .build();
@@ -157,7 +157,7 @@ impl MediaViewport {
         volume_popover.set_child(Some(&volume_slider));
 
         let btn_volume = gtk4::MenuButton::builder()
-            .icon_name("audio-volume-high-symbolic")
+            .icon_name("findx-audio-volume-high-symbolic")
             .tooltip_text("Volume")
             .css_classes(["flat", "circular"])
             .popover(&volume_popover)
@@ -217,7 +217,7 @@ impl MediaViewport {
         *self.is_playing.borrow_mut() = false;
 
         self.btn_play_pause
-            .set_icon_name("media-playback-start-symbolic");
+            .set_icon_name("findx-media-playback-start-symbolic");
         self.dur_label
             .set_label(&format_media_duration(data.duration_secs));
         self.pos_label.set_label("00:00");
@@ -244,10 +244,10 @@ impl MediaViewport {
         *playing = !*playing;
         if *playing {
             self.btn_play_pause
-                .set_icon_name("media-playback-pause-symbolic");
+                .set_icon_name("findx-media-playback-pause-symbolic");
         } else {
             self.btn_play_pause
-                .set_icon_name("media-playback-start-symbolic");
+                .set_icon_name("findx-media-playback-start-symbolic");
         }
     }
 
@@ -267,11 +267,11 @@ impl MediaViewport {
         self.volume_slider.set_value(clamped);
 
         let icon = if clamped <= 0.01 {
-            "audio-volume-muted-symbolic"
+            "findx-audio-volume-muted-symbolic"
         } else if clamped < 0.5 {
-            "audio-volume-low-symbolic"
+            "findx-audio-volume-low-symbolic"
         } else {
-            "audio-volume-high-symbolic"
+            "findx-audio-volume-high-symbolic"
         };
         self.btn_volume.set_icon_name(icon);
     }

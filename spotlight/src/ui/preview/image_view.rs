@@ -58,7 +58,7 @@ impl ImagePreviewWidget {
         picture.set_halign(gtk4::Align::Center);
         picture.set_valign(gtk4::Align::Center);
 
-        let fallback_icon = gtk4::Image::from_icon_name("image-x-generic");
+        let fallback_icon = gtk4::Image::from_icon_name("findx-image-x-generic-symbolic");
         fallback_icon.set_pixel_size(64);
         fallback_icon.set_halign(gtk4::Align::Center);
         fallback_icon.set_valign(gtk4::Align::Center);

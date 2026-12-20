@@ -6,12 +6,14 @@ use std::fmt;
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum ViewMode {
     /// Grid of large item icons.
+    #[default]
     Icons = 0,
     /// Detailed list view with metadata columns.
     List = 1,
     /// Multi-column hierarchical cascading directory browser.
-    #[default]
     Columns = 2,
+    /// Large preview with a horizontal item strip.
+    Gallery = 3,
 }
 
 impl ViewMode {
@@ -22,6 +24,7 @@ impl ViewMode {
             Self::Icons => "Icons",
             Self::List => "List",
             Self::Columns => "Columns",
+            Self::Gallery => "Gallery",
         }
     }
 }
@@ -38,10 +41,11 @@ mod tests {
 
     #[test]
     fn test_view_mode_defaults_and_strings() {
-        assert_eq!(ViewMode::default(), ViewMode::Columns);
+        assert_eq!(ViewMode::default(), ViewMode::Icons);
         assert_eq!(ViewMode::Icons.as_str(), "Icons");
         assert_eq!(ViewMode::List.as_str(), "List");
         assert_eq!(ViewMode::Columns.as_str(), "Columns");
+        assert_eq!(ViewMode::Gallery.as_str(), "Gallery");
         assert_eq!(format!("{}", ViewMode::Columns), "Columns");
     }
 }

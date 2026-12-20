@@ -3,6 +3,7 @@ resolver = "3"
 members = [
     "finder",
     "shared",
+    "ui-icons",
     "spotlight",
 ]
 

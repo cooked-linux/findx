@@ -37,7 +37,8 @@ impl QueueBadgeController {
                 "{active_count} file operation(s) in progress"
             )));
         } else {
-            self.queue_btn.set_label(&self.base_label);
+            self.queue_btn
+                .set_icon_name("findx-document-multiple-symbolic");
             self.queue_btn.remove_css_class("queue-btn-active");
             self.queue_btn
                 .set_tooltip_text(Some("File Operations Queue"));
@@ -254,9 +255,9 @@ impl OperationsQueuePopover {
 
         let is_paused = task.control.is_paused();
         let pause_icon = if is_paused {
-            "media-playback-start-symbolic"
+            "findx-media-playback-start-symbolic"
         } else {
-            "media-playback-pause-symbolic"
+            "findx-media-playback-pause-symbolic"
         };
         let pause_tip = if is_paused { "Resume" } else { "Pause" };
 
@@ -281,7 +282,7 @@ impl OperationsQueuePopover {
         top_row.append(&pause_btn);
 
         let cancel_btn = gtk4::Button::builder()
-            .icon_name("window-close-symbolic")
+            .icon_name("findx-window-close-symbolic")
             .tooltip_text("Cancel")
             .css_classes(["flat"])
             .build();
@@ -351,7 +352,7 @@ impl OperationsQueuePopover {
         top_row.append(&status_label);
 
         let cancel_btn = gtk4::Button::builder()
-            .icon_name("window-close-symbolic")
+            .icon_name("findx-window-close-symbolic")
             .tooltip_text("Cancel")
             .css_classes(["flat"])
             .build();

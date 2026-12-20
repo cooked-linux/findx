@@ -57,11 +57,22 @@ pub fn group_and_sort<S: ::std::hash::BuildHasher + Sync>(
     for item in items {
         match dimension {
             GroupDimension::None => unreachable!(),
+            GroupDimension::Name => {
+                let initial = item
+                    .file_name()
+                    .chars()
+                    .next()
+                    .map_or_else(|| "#".to_string(), |c| c.to_uppercase().collect());
+                let key = GroupKey::new(0, format!("initial:{initial}"), initial);
+                map.entry(key).or_default().push(item.clone());
+            }
             GroupDimension::Kind => {
                 let key = classify_kind(item);
                 map.entry(key).or_default().push(item.clone());
             }
-            GroupDimension::DateModified | GroupDimension::DateAdded => {
+            GroupDimension::DateModified
+            | GroupDimension::DateAdded
+            | GroupDimension::DateLastOpened => {
                 let key = classify_date(item, dimension, now);
                 map.entry(key).or_default().push(item.clone());
             }

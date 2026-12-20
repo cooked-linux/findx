@@ -244,7 +244,7 @@ impl ColumnListWidget {
 
         let model = self.inner.model.borrow();
         if let Some(ref err) = model.error {
-            self.render_empty_state("channel-insecure-symbolic", err);
+            self.render_empty_state("findx-channel-insecure-symbolic", err);
             return;
         }
 
@@ -253,12 +253,15 @@ impl ColumnListWidget {
         };
 
         if entries.is_empty() {
-            self.render_empty_state("folder-symbolic", "Folder is empty");
+            self.render_empty_state("findx-folder-symbolic", "Folder is empty");
             return;
         }
 
-        for entry in entries {
+        for (index, entry) in entries.iter().enumerate() {
             let row = self.create_row(entry);
+            if index % 2 == 1 {
+                row.add_css_class("alternate");
+            }
             self.list_box.append(&row);
         }
     }
@@ -318,17 +321,12 @@ impl ColumnListWidget {
             .valign(gtk4::Align::Center)
             .build();
 
-        let (icon_name, icon_class) = if entry.is_dir() {
-            ("folder-symbolic", "fi")
-        } else if entry.is_symlink() && entry.item.symlink_target.is_none() {
-            ("emblem-unreadable", "fl")
-        } else {
-            ("text-x-generic-symbolic", "fl")
-        };
+        let (icon_name, icon_class) =
+            crate::ui::icons::IconGridViewWidget::resolve_icon_info(entry);
 
         let icon = gtk4::Image::builder()
             .icon_name(icon_name)
-            .pixel_size(16)
+            .pixel_size(20)
             .css_classes(["column-icon", icon_class])
             .build();
         hbox.append(&icon);
@@ -350,8 +348,9 @@ impl ColumnListWidget {
         hbox.append(&badges);
 
         if entry.is_dir() {
-            let chevron = gtk4::Label::builder()
-                .label("›")
+            let chevron = gtk4::Image::builder()
+                .icon_name("findx-go-next-symbolic")
+                .pixel_size(12)
                 .css_classes(["chevron"])
                 .halign(gtk4::Align::End)
                 .build();

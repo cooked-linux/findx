@@ -8,7 +8,9 @@ use gtk4::prelude::*;
 use libadwaita::prelude::*;
 use shared::models::FileItem;
 
+use super::applications::{ApplicationsView, is_applications_path};
 use super::columns::ColumnContainer;
+use super::gallery::GalleryView;
 use super::header_bar::FinderHeaderBar;
 use super::icons::IconGridViewWidget;
 use super::inspector::GetInfoDialog;
@@ -21,7 +23,7 @@ use super::theme::{apply_theme_classes, install_finder_theme};
 use super::view_mode::ViewMode;
 use crate::breadcrumbs::FinderPreferences;
 use crate::coordinator::NavigationCoordinator;
-use crate::grouping::{GroupDimension, group_and_sort};
+use crate::grouping::{DirectoryGroupSettings, GroupDimension, GroupSettingsStore, group_and_sort};
 use crate::history::NavigationHistory;
 use crate::search::{ScopeBarWidget, SearchCancellation, SearchExecutionParams};
 use crate::sidebar::config::SidebarConfig;
@@ -110,6 +112,9 @@ pub fn map_key_to_window_action(
         if keyval == gdk4::Key::_3 || keyval == gdk4::Key::KP_3 {
             return Some(WindowKeyAction::SwitchView(ViewMode::Columns));
         }
+        if keyval == gdk4::Key::_4 || keyval == gdk4::Key::KP_4 {
+            return Some(WindowKeyAction::SwitchView(ViewMode::Gallery));
+        }
         if keyval == gdk4::Key::f || keyval == gdk4::Key::F {
             return Some(WindowKeyAction::FocusSearch);
         }
@@ -191,12 +196,16 @@ pub struct FinderWindow {
     pub main_view_box: gtk4::Box,
     /// View page switcher stack (Icons, List, Columns).
     pub stack: gtk4::Stack,
+    /// Installed applications view.
+    pub applications_view: ApplicationsView,
     /// Cascading Miller columns container.
     pub column_container: ColumnContainer,
     /// Hierarchical tabular list view widget.
     pub list_view: HierarchicalListViewWidget,
     /// Icon grid view widget.
     pub icon_view: IconGridViewWidget,
+    /// Gallery preview and filmstrip.
+    pub gallery_view: GalleryView,
     /// Bottom breadcrumbs path bar widget (28px height).
     pub path_bar: PathBarWidget,
     /// Bottom breadcrumbs dock container (28px height).
@@ -215,8 +224,10 @@ pub struct FinderWindow {
     pub active_dialogs: Rc<RefCell<HashMap<String, TransferProgressDialog>>>,
     /// Collapsible smart folder criteria builder bar.
     pub smart_folder_bar: SmartFolderBar,
+    group_settings: Rc<RefCell<GroupSettingsStore>>,
     /// Latest rendered smart folder result set, retained for view-mode switches.
     smart_folder_results: Rc<RefCell<Vec<FileItem>>>,
+    search_results: Rc<RefCell<Option<Vec<FileItem>>>>,
     /// Active inotify subscription for the displayed smart folder.
     smart_folder_subscription: Rc<RefCell<Option<SmartFolderSubscription>>>,
     /// Persisted `.savedSearch` path backing the active smart folder, if saved.
@@ -237,9 +248,11 @@ struct LayoutCompartments {
     sidebar_box: gtk4::Box,
     main_view_box: gtk4::Box,
     stack: gtk4::Stack,
+    applications_view: ApplicationsView,
     column_container: ColumnContainer,
     list_view: HierarchicalListViewWidget,
     icon_view: IconGridViewWidget,
+    gallery_view: GalleryView,
     path_bar: PathBarWidget,
     breadcrumbs_box: gtk4::Box,
     breadcrumbs_label: gtk4::Label,
@@ -275,24 +288,42 @@ impl FinderWindow {
 
         let window = Self::build_window(app);
         let header_bar = FinderHeaderBar::new();
+        header_bar.install_breakpoints(&window);
+        header_bar.set_view_mode(coordinator.view_mode());
         let scope_bar = ScopeBarWidget::new(initial_path_buf.clone());
 
         let layout = Self::build_layout_compartments(&initial_path_buf);
         layout.column_container.set_coordinator(&coordinator);
         layout.list_view.set_coordinator(&coordinator);
         layout.icon_view.set_coordinator(&coordinator);
+        layout.gallery_view.set_coordinator(&coordinator);
 
         let root_box = gtk4::Box::builder()
             .orientation(gtk4::Orientation::Vertical)
             .spacing(0)
             .build();
         root_box.append(&header_bar.container);
-        root_box.append(&scope_bar.revealer);
+        let scope_scroller = gtk4::ScrolledWindow::builder()
+            .hscrollbar_policy(gtk4::PolicyType::Automatic)
+            .vscrollbar_policy(gtk4::PolicyType::Never)
+            .propagate_natural_width(false)
+            .propagate_natural_height(true)
+            .child(&scope_bar.revealer)
+            .build();
+        scope_bar
+            .revealer
+            .bind_property("reveal-child", &scope_scroller, "visible")
+            .sync_create()
+            .build();
+        root_box.append(&scope_scroller);
         root_box.append(&layout.paned);
         window.set_content(Some(&root_box));
 
         let history = Rc::new(RefCell::new(NavigationHistory::new(&initial_path_buf)));
         let view_mode = Rc::new(RefCell::new(coordinator.view_mode()));
+        layout
+            .stack
+            .set_visible_child_name(coordinator.view_mode().as_str());
 
         let queue_popover =
             OperationsQueuePopover::attach(&header_bar.queue_btn, &coordinator.operations_queue);
@@ -306,9 +337,11 @@ impl FinderWindow {
             sidebar_box: layout.sidebar_box,
             main_view_box: layout.main_view_box,
             stack: layout.stack,
+            applications_view: layout.applications_view,
             column_container: layout.column_container,
             list_view: layout.list_view,
             icon_view: layout.icon_view,
+            gallery_view: layout.gallery_view,
             path_bar: layout.path_bar,
             breadcrumbs_box: layout.breadcrumbs_box,
             breadcrumbs_label: layout.breadcrumbs_label,
@@ -318,7 +351,9 @@ impl FinderWindow {
             queue_popover,
             active_dialogs,
             smart_folder_bar: layout.smart_folder_bar,
+            group_settings: Rc::new(RefCell::new(GroupSettingsStore::load())),
             smart_folder_results: Rc::new(RefCell::new(Vec::new())),
+            search_results: Rc::new(RefCell::new(None)),
             smart_folder_subscription: Rc::new(RefCell::new(None)),
             smart_folder_edit_path: Rc::new(RefCell::new(None)),
             smart_folder_generation: Rc::new(Cell::new(0)),
@@ -335,6 +370,40 @@ impl FinderWindow {
         finder_win.wire_keyboard_shortcuts();
         finder_win.wire_operations_ui();
 
+        let window_weak = finder_win.window.downgrade();
+        let sidebar = finder_win.sidebar.clone();
+        let coordinator = Rc::clone(&finder_win.coordinator);
+        let columns = finder_win.column_container.clone();
+        let list = finder_win.list_view.clone();
+        let icons = finder_win.icon_view.clone();
+        let gallery = finder_win.gallery_view.clone();
+        let mut revision = crate::metadata::tag_index_revision();
+        gtk4::glib::timeout_add_local(std::time::Duration::from_millis(500), move || {
+            if window_weak.upgrade().is_none() {
+                return gtk4::glib::ControlFlow::Break;
+            }
+            let current = crate::metadata::tag_index_revision();
+            if current != revision {
+                sidebar.refresh_tags();
+                let path = coordinator.current_path();
+                if let Some(tag) = crate::ui::tagging::sidebar_filter::parse_tag_virtual_path(&path)
+                {
+                    let items = crate::ui::tagging::sidebar_filter::query_tagged_files(&tag);
+                    columns.navigate_virtual_tag(&path, items.clone());
+                    list.set_custom_items(&path, items.clone());
+                    gallery.set_custom_items(items.clone());
+                    icons.set_custom_items(&path, items);
+                } else if path.is_dir() {
+                    columns.navigate_root(&path);
+                    list.navigate_root(&path);
+                    icons.navigate_root(&path);
+                    gallery.navigate_root(&path);
+                }
+                revision = current;
+            }
+            gtk4::glib::ControlFlow::Continue
+        });
+
         finder_win
     }
 
@@ -350,7 +419,7 @@ impl FinderWindow {
         }
 
         let window = builder.build();
-        window.set_size_request(720, 480);
+        window.set_size_request(600, 480);
 
         let style_manager = libadwaita::StyleManager::default();
         apply_theme_classes(&window, style_manager.is_dark());
@@ -407,14 +476,33 @@ impl FinderWindow {
         let smart_folder_bar = SmartFolderBar::new();
         main_view_box.append(&smart_folder_bar.container);
 
-        let (stack, column_container, list_view, icon_view) = Self::build_view_stack(initial_path);
+        let (stack, column_container, list_view, icon_view, gallery_view) =
+            Self::build_view_stack(initial_path);
+        let applications_view = ApplicationsView::new();
+        stack.add_named(&applications_view.container, Some("Applications"));
         main_view_box.append(&stack);
 
         let path_bar = PathBarWidget::new();
         let prefs = FinderPreferences::load();
         path_bar.container.set_visible(prefs.pathbar_visible);
         path_bar.set_path(initial_path, None);
-        main_view_box.append(&path_bar.container);
+        let path_scroller = gtk4::ScrolledWindow::builder()
+            .hscrollbar_policy(gtk4::PolicyType::Automatic)
+            .vscrollbar_policy(gtk4::PolicyType::Never)
+            .propagate_natural_width(false)
+            .propagate_natural_height(true)
+            .child(&path_bar.container)
+            .build();
+        path_bar
+            .container
+            .bind_property("visible", &path_scroller, "visible")
+            .sync_create()
+            .build();
+        path_scroller.hadjustment().connect_changed(|adjustment| {
+            adjustment
+                .set_value((adjustment.upper() - adjustment.page_size()).max(adjustment.lower()));
+        });
+        main_view_box.append(&path_scroller);
 
         let breadcrumbs_box = path_bar.container.clone();
         let breadcrumbs_label = gtk4::Label::builder()
@@ -430,9 +518,11 @@ impl FinderWindow {
             sidebar_box,
             main_view_box,
             stack,
+            applications_view,
             column_container,
             list_view,
             icon_view,
+            gallery_view,
             path_bar,
             breadcrumbs_box,
             breadcrumbs_label,
@@ -447,9 +537,12 @@ impl FinderWindow {
         ColumnContainer,
         HierarchicalListViewWidget,
         IconGridViewWidget,
+        GalleryView,
     ) {
         let stack = gtk4::Stack::builder()
             .transition_type(gtk4::StackTransitionType::Crossfade)
+            .hhomogeneous(false)
+            .vhomogeneous(false)
             .hexpand(true)
             .vexpand(true)
             .build();
@@ -457,6 +550,7 @@ impl FinderWindow {
         let icon_view = IconGridViewWidget::new(initial_path);
         let list_view = HierarchicalListViewWidget::new(initial_path);
         let column_container = ColumnContainer::new(initial_path);
+        let gallery_view = GalleryView::new(initial_path);
 
         stack.add_named(&icon_view.container, Some(ViewMode::Icons.as_str()));
         stack.add_named(&list_view.container, Some(ViewMode::List.as_str()));
@@ -464,8 +558,8 @@ impl FinderWindow {
             &column_container.scrolled_window,
             Some(ViewMode::Columns.as_str()),
         );
-        stack.set_visible_child_name(ViewMode::Columns.as_str());
-        (stack, column_container, list_view, icon_view)
+        stack.add_named(&gallery_view.container, Some(ViewMode::Gallery.as_str()));
+        (stack, column_container, list_view, icon_view, gallery_view)
     }
 
     /// Presents the Finder window.
@@ -612,6 +706,7 @@ impl FinderWindow {
         }
 
         if self.coordinator.is_searching() || self.scope_bar.is_revealed() {
+            *self.search_results.borrow_mut() = None;
             if let Some(source_id) = self.search_debounce_source.borrow_mut().take() {
                 source_id.remove();
             }
@@ -638,8 +733,10 @@ impl FinderWindow {
         let definition = self.coordinator.open_new_smart_folder();
         *self.smart_folder_edit_path.borrow_mut() = None;
         self.smart_folder_bar.show_draft(definition);
-        self.header_bar
-            .set_title("New Smart Folder", Some("folder-saved-search-symbolic"));
+        self.header_bar.set_title(
+            "New Smart Folder",
+            Some("findx-folder-saved-search-symbolic"),
+        );
         self.breadcrumbs_label.set_text("Smart Folders › New");
         self.restart_smart_folder_subscription();
     }
@@ -692,6 +789,14 @@ impl FinderWindow {
     }
 
     fn apply_navigation(&self, target: &Path) {
+        if is_applications_path(target) {
+            self.hide_smart_folder_view();
+            self.stack.set_visible_child_name("Applications");
+            self.applications_view.refresh();
+            return;
+        }
+        self.stack
+            .set_visible_child_name(self.view_mode.borrow().as_str());
         if is_saved_search_path(target) {
             if let Some(definition) = self.coordinator.active_smart_folder() {
                 self.show_smart_folder_view(target, &definition);
@@ -709,9 +814,10 @@ impl FinderWindow {
             self.column_container
                 .navigate_virtual_tag(target, items.clone());
             self.list_view.set_custom_items(target, items.clone());
+            self.gallery_view.set_custom_items(items.clone());
             self.icon_view.set_custom_items(target, items);
             self.header_bar
-                .set_title(&format!("Tag: {tag_name}"), Some("tag-symbolic"));
+                .set_title(&format!("Tag: {tag_name}"), Some("findx-tag-symbolic"));
             self.breadcrumbs_label
                 .set_text(&format!("Tags › {tag_name}"));
             self.path_bar.set_tag_filter(&tag_name);
@@ -724,6 +830,7 @@ impl FinderWindow {
         self.column_container.navigate_root(target);
         self.list_view.navigate_root(target);
         self.icon_view.navigate_root(target);
+        self.gallery_view.navigate_root(target);
     }
 
     fn wire_smart_folder_ui(&self) {
@@ -875,6 +982,7 @@ impl FinderWindow {
             ViewMode::Icons => {
                 self.icon_view.set_custom_items(root, ordered);
             }
+            ViewMode::Gallery => self.gallery_view.set_custom_items(ordered),
         }
     }
 
@@ -888,14 +996,30 @@ impl FinderWindow {
     pub fn set_view_mode(&self, mode: ViewMode) {
         self.coordinator.set_view_mode(mode);
         *self.view_mode.borrow_mut() = mode;
-        self.stack.set_visible_child_name(mode.as_str());
         self.header_bar.set_view_mode(mode);
 
         let curr = self.coordinator.current_path();
+        if is_applications_path(&curr) {
+            self.stack.set_visible_child_name("Applications");
+            return;
+        }
+        self.stack.set_visible_child_name(mode.as_str());
         if self.smart_folder_bar.is_visible() {
             let root = self.smart_folder_virtual_root();
             let items = self.smart_folder_results.borrow().clone();
             self.display_smart_folder_items(&root, &items);
+            return;
+        }
+
+        if self.coordinator.is_searching()
+            && let Some(items) = self.search_results.borrow().clone()
+        {
+            match mode {
+                ViewMode::Columns => self.column_container.navigate_virtual_tag(&curr, items),
+                ViewMode::List => self.list_view.set_custom_items(&curr, items),
+                ViewMode::Icons => self.icon_view.set_custom_items(&curr, items),
+                ViewMode::Gallery => self.gallery_view.set_custom_items(items),
+            }
             return;
         }
 
@@ -914,6 +1038,7 @@ impl FinderWindow {
                     ViewMode::Icons => {
                         self.icon_view.set_custom_items(&curr, items);
                     }
+                    ViewMode::Gallery => self.gallery_view.set_custom_items(items),
                 }
             }
         } else {
@@ -927,12 +1052,54 @@ impl FinderWindow {
                 ViewMode::Icons => {
                     self.icon_view.navigate_root(&curr);
                 }
+                ViewMode::Gallery => self.gallery_view.navigate_root(&curr),
             }
         }
     }
 
+    fn apply_group_settings(&self, settings: DirectoryGroupSettings) {
+        let path = self.coordinator.current_path();
+        {
+            let mut store = self.group_settings.borrow_mut();
+            store.set_for_dir(path, settings.clone());
+            if let Err(error) = store.save() {
+                tracing::warn!("Could not save folder view settings: {error}");
+            }
+        }
+        self.header_bar.set_group_settings(settings.clone());
+        self.icon_view.set_group_settings(settings.clone());
+        self.list_view.set_sort_criteria(SortCriteria::new(
+            settings.sort_by,
+            settings.sort_direction,
+            true,
+        ));
+    }
+
     /// Synchronizes header bar title, history buttons, and breadcrumb path.
     fn sync_path_ui(&self, path: &Path) {
+        let settings = self.group_settings.borrow().get_for_dir(path);
+        self.header_bar.set_group_settings(settings.clone());
+        self.icon_view.set_group_settings(settings.clone());
+        self.list_view.set_sort_criteria(SortCriteria::new(
+            settings.sort_by,
+            settings.sort_direction,
+            true,
+        ));
+        if is_applications_path(path) {
+            self.header_bar
+                .set_title("Applications", Some("findx-applications-symbolic"));
+            self.breadcrumbs_label.set_text("Applications");
+            self.path_bar.container.set_visible(false);
+            self.sidebar.set_active_path(path);
+            self.header_bar.update_history_buttons(
+                self.coordinator.can_go_back(),
+                self.coordinator.can_go_forward(),
+            );
+            return;
+        }
+        self.path_bar
+            .container
+            .set_visible(FinderPreferences::load().pathbar_visible);
         if is_saved_search_path(path) {
             if let Some(definition) = self.coordinator.active_smart_folder() {
                 self.header_bar.set_title(
@@ -956,7 +1123,7 @@ impl FinderWindow {
             let tag_name = crate::ui::tagging::sidebar_filter::parse_tag_virtual_path(path)
                 .unwrap_or_default();
             self.header_bar
-                .set_title(&format!("Tag: {tag_name}"), Some("tag-symbolic"));
+                .set_title(&format!("Tag: {tag_name}"), Some("findx-tag-symbolic"));
             self.breadcrumbs_label
                 .set_text(&format!("Tags › {tag_name}"));
             self.path_bar.set_tag_filter(&tag_name);
@@ -968,7 +1135,8 @@ impl FinderWindow {
         }
 
         let title = path.file_name().and_then(|n| n.to_str()).unwrap_or("/");
-        self.header_bar.set_title(title, Some("folder-symbolic"));
+        self.header_bar
+            .set_title(title, Some("findx-folder-symbolic"));
         self.breadcrumbs_label
             .set_text(path.to_string_lossy().as_ref());
         self.path_bar
@@ -1034,6 +1202,12 @@ impl FinderWindow {
         });
 
         let win = self.clone();
+        self.header_bar
+            .connect_arrangement_changed(move |settings| {
+                win.apply_group_settings(settings);
+            });
+
+        let win = self.clone();
         self.sidebar.connect_navigate(move |path| {
             win.navigate_to(path);
         });
@@ -1064,7 +1238,16 @@ impl FinderWindow {
         let win = self.clone();
         self.icon_view.connect_path_changed(move |path| {
             if path.is_dir() {
-                win.coordinator.navigate_to(path);
+                win.navigate_to(path);
+            } else {
+                win.coordinator.set_selection(Some(path));
+            }
+        });
+
+        let win = self.clone();
+        self.gallery_view.connect_open(move |path| {
+            if path.is_dir() {
+                win.navigate_to(path);
             } else {
                 win.coordinator.set_selection(Some(path));
             }
@@ -1078,6 +1261,62 @@ impl FinderWindow {
         self.path_bar.connect_open_new_window(|path| {
             let new_win = Self::with_initial_path(None, path);
             new_win.present();
+        });
+
+        let coordinator = Rc::clone(&self.coordinator);
+        self.header_bar.tag_btn.connect_clicked(move |button| {
+            let paths = coordinator.selected_paths();
+            if paths.is_empty() {
+                return;
+            }
+            let popover = gtk4::Popover::new();
+            popover.set_parent(button);
+            let content = crate::ui::tagging::create_tags_context_menu_widget(&paths, button);
+            popover.set_child(Some(&content));
+            popover.connect_closed(|popover| popover.unparent());
+            popover.popup();
+        });
+
+        let coordinator = Rc::clone(&self.coordinator);
+        self.header_bar.share_btn.connect_clicked(move |button| {
+            let paths = coordinator.selected_paths();
+            if paths.is_empty() {
+                return;
+            }
+            let popover = gtk4::Popover::new();
+            popover.set_parent(button);
+            let content = gtk4::Box::new(gtk4::Orientation::Vertical, 4);
+            content.add_css_class("toolbar-menu");
+            let copy = gtk4::Button::with_label("Copy file links");
+            let copy_paths = paths.clone();
+            let close = popover.clone();
+            copy.connect_clicked(move |button| {
+                use gtk4::gio::prelude::FileExt;
+                let links = copy_paths
+                    .iter()
+                    .map(|path| gtk4::gio::File::for_path(path).uri().to_string())
+                    .collect::<Vec<_>>()
+                    .join("\n");
+                button.clipboard().set_text(&links);
+                close.popdown();
+            });
+            content.append(&copy);
+            let email = gtk4::Button::with_label("Email files");
+            let close = popover.clone();
+            email.connect_clicked(move |_| {
+                let mut command = std::process::Command::new("xdg-email");
+                for path in &paths {
+                    command.arg("--attach").arg(path);
+                }
+                if let Err(error) = command.spawn() {
+                    tracing::warn!("Could not open email composer: {error}");
+                }
+                close.popdown();
+            });
+            content.append(&email);
+            popover.set_child(Some(&content));
+            popover.connect_closed(|popover| popover.unparent());
+            popover.popup();
         });
 
         let win = self.clone();
@@ -1217,10 +1456,12 @@ impl FinderWindow {
                     .iter()
                     .map(crate::search::SearchResultItem::to_file_item)
                     .collect();
+                *self.search_results.borrow_mut() = Some(file_items.clone());
                 let target = self.coordinator.current_path();
                 self.column_container
                     .navigate_virtual_tag(&target, file_items.clone());
                 self.list_view.set_custom_items(&target, file_items.clone());
+                self.gallery_view.set_custom_items(file_items.clone());
                 self.icon_view.set_custom_items(&target, file_items);
             }
             Err(crate::search::SearchError::Cancelled) => {}
@@ -1231,6 +1472,7 @@ impl FinderWindow {
     }
 
     fn clear_search(&self) {
+        *self.search_results.borrow_mut() = None;
         if let Some(source_id) = self.search_debounce_source.borrow_mut().take() {
             source_id.remove();
         }
@@ -1264,7 +1506,7 @@ impl FinderWindow {
                 return glib::Propagation::Proceed;
             }
 
-            // Spacebar: Toggle Quick Look preview unless a text entry or text view is focused
+            // Spacebar: Show Quick Look while held unless editing text.
             if keyval == gdk4::Key::space {
                 if let Some(focus) = GtkWindowExt::focus(&win.window)
                     && (focus.is::<gtk4::Entry>()
@@ -1274,7 +1516,15 @@ impl FinderWindow {
                 {
                     return glib::Propagation::Proceed;
                 }
-                win.coordinator.toggle_quicklook(Some(&win.window));
+                let visible = win
+                    .coordinator
+                    .quicklook_window
+                    .borrow()
+                    .as_ref()
+                    .is_some_and(|ql| ql.window.is_visible());
+                if !visible {
+                    win.coordinator.toggle_quicklook(Some(&win.window));
+                }
                 return glib::Propagation::Stop;
             }
 
@@ -1311,6 +1561,11 @@ impl FinderWindow {
         controller.connect_key_released(move |_ctrl, keyval, _code, _state| {
             if matches!(keyval, gdk4::Key::Alt_L | gdk4::Key::Alt_R) {
                 win.smart_folder_bar.set_alt_down(false);
+            }
+            if keyval == gdk4::Key::space
+                && let Some(ql) = win.coordinator.quicklook_window.borrow().as_ref()
+            {
+                ql.dismiss();
             }
         });
 
@@ -1423,7 +1678,7 @@ mod tests {
             Some(WindowKeyAction::HistoryForward)
         );
 
-        // View modes (Ctrl+1, Ctrl+2, Ctrl+3)
+        // View modes (Ctrl+1 through Ctrl+4)
         assert_eq!(
             map_key_to_window_action(gdk4::Key::_1, gdk4::ModifierType::CONTROL_MASK),
             Some(WindowKeyAction::SwitchView(ViewMode::Icons))
@@ -1435,6 +1690,11 @@ mod tests {
         assert_eq!(
             map_key_to_window_action(gdk4::Key::_3, gdk4::ModifierType::CONTROL_MASK),
             Some(WindowKeyAction::SwitchView(ViewMode::Columns))
+        );
+
+        assert_eq!(
+            map_key_to_window_action(gdk4::Key::_4, gdk4::ModifierType::CONTROL_MASK),
+            Some(WindowKeyAction::SwitchView(ViewMode::Gallery))
         );
 
         // Focus Search (Ctrl+F, Ctrl+f)

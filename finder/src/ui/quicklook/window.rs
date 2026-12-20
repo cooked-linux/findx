@@ -1,6 +1,6 @@
 //! Quick Look floating preview window shell, header bar, and viewport coordinator.
 
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 use std::sync::Arc;
@@ -69,6 +69,7 @@ pub struct QuickLookWindow {
     pub engine: Arc<QuickLookEngine>,
     /// User preferences and window geometry config.
     pub config: Rc<RefCell<QuickLookConfig>>,
+    animation_generation: Rc<Cell<u64>>,
     /// Timer handle for auto-hiding the header in fullscreen mode.
     hide_header_timer_source: Rc<RefCell<Option<glib::SourceId>>>,
 }
@@ -96,7 +97,7 @@ impl QuickLookWindow {
         install_quicklook_theme();
 
         let config = QuickLookConfig::load();
-        let (initial_w, initial_h) = (config.window_width, config.window_height);
+        let (initial_w, initial_h) = (config.window_width.min(600), config.window_height.min(400));
 
         let window = libadwaita::Window::builder()
             .title("Quick Look")
@@ -104,6 +105,8 @@ impl QuickLookWindow {
             .default_height(initial_h)
             .css_classes(["quicklook-window"])
             .build();
+
+        window.set_hide_on_close(true);
 
         if let Some(parent_win) = parent {
             window.set_transient_for(Some(parent_win));
@@ -135,14 +138,14 @@ impl QuickLookWindow {
             .build();
 
         let btn_prev = gtk4::Button::builder()
-            .icon_name("go-previous-symbolic")
+            .icon_name("findx-go-previous-symbolic")
             .tooltip_text("Previous item (Left Arrow)")
             .css_classes(["flat", "circular"])
             .sensitive(false)
             .build();
 
         let btn_next = gtk4::Button::builder()
-            .icon_name("go-next-symbolic")
+            .icon_name("findx-go-next-symbolic")
             .tooltip_text("Next item (Right Arrow)")
             .css_classes(["flat", "circular"])
             .sensitive(false)
@@ -154,10 +157,6 @@ impl QuickLookWindow {
             .valign(gtk4::Align::Center)
             .visible(false)
             .build();
-
-        nav_box.append(&btn_prev);
-        nav_box.append(&btn_next);
-        nav_box.append(&counter_label);
 
         // --- Center Title ---
         let title_label = gtk4::Label::builder()
@@ -178,34 +177,32 @@ impl QuickLookWindow {
 
         let btn_open = gtk4::Button::builder()
             .label("Open")
-            .icon_name("document-open-symbolic")
+            .icon_name("findx-document-open-symbolic")
             .tooltip_text("Open with default application")
             .css_classes(["flat"])
             .build();
 
         let btn_index_sheet = gtk4::Button::builder()
-            .icon_name("view-grid-symbolic")
+            .icon_name("findx-view-grid-symbolic")
             .tooltip_text("Index Sheet Mosaic")
             .css_classes(["flat", "circular"])
             .sensitive(false)
             .build();
 
         let btn_fullscreen = gtk4::Button::builder()
-            .icon_name("view-fullscreen-symbolic")
+            .icon_name("findx-view-fullscreen-symbolic")
             .tooltip_text("Toggle Fullscreen (F11)")
             .css_classes(["flat", "circular"])
             .build();
 
         let btn_close = gtk4::Button::builder()
-            .icon_name("window-close-symbolic")
-            .tooltip_text("Close (Esc or Space)")
+            .icon_name("findx-window-close-symbolic")
+            .tooltip_text("Close (Esc)")
             .css_classes(["flat", "circular"])
             .build();
 
         actions_box.append(&btn_open);
-        actions_box.append(&btn_index_sheet);
-        actions_box.append(&btn_fullscreen);
-        actions_box.append(&btn_close);
+        nav_box.append(&btn_close);
 
         // --- Assembled Header Bar wrapped in draggable WindowHandle ---
         let header_box = gtk4::Box::builder()
@@ -304,6 +301,7 @@ impl QuickLookWindow {
             index_sheet,
             engine,
             config: config_rc,
+            animation_generation: Rc::new(Cell::new(0)),
             hide_header_timer_source,
         };
 
@@ -317,9 +315,9 @@ impl QuickLookWindow {
 
     /// Wires basic window signals: close button, esc/space/arrow key bindings, and fullscreen toggle.
     fn wire_core_signals(&self) {
-        let win_clone = self.window.clone();
+        let ql_close = self.clone();
         self.btn_close.connect_clicked(move |_| {
-            win_clone.close();
+            ql_close.dismiss();
         });
 
         // Fullscreen toggle button
@@ -337,7 +335,7 @@ impl QuickLookWindow {
                 if *fs {
                     win.add_css_class("quicklook-fullscreen");
                     view_box.set_margin_top(0);
-                    btn_fs.set_icon_name("view-restore-symbolic");
+                    btn_fs.set_icon_name("findx-view-restore-symbolic");
                     btn_fs.set_tooltip_text(Some("Exit Fullscreen (F11 / Esc)"));
                     win.fullscreen();
                 } else {
@@ -347,7 +345,7 @@ impl QuickLookWindow {
                     win.remove_css_class("quicklook-fullscreen");
                     view_box.set_margin_top(Self::HEADER_HEIGHT);
                     header_rev.set_reveal_child(true);
-                    btn_fs.set_icon_name("view-fullscreen-symbolic");
+                    btn_fs.set_icon_name("findx-view-fullscreen-symbolic");
                     btn_fs.set_tooltip_text(Some("Toggle Fullscreen (F11)"));
                     win.unfullscreen();
                 }
@@ -356,27 +354,26 @@ impl QuickLookWindow {
 
         // Key event controller for Escape, Space, F11, Left, Right
         let key_controller = gtk4::EventControllerKey::new();
+        key_controller.set_propagation_phase(gtk4::PropagationPhase::Capture);
         let win_weak2 = self.window.downgrade();
         let fs_state2 = Rc::clone(&self.is_fullscreen);
         let btn_fs_click = self.btn_fullscreen.clone();
         let btn_prev_click = self.btn_prev.clone();
         let btn_next_click = self.btn_next.clone();
 
+        let ql_keys = self.clone();
         key_controller.connect_key_pressed(move |_, keyval, _, _| {
-            if let Some(win) = win_weak2.upgrade() {
+            if win_weak2.upgrade().is_some() {
                 match keyval {
                     gdk4::Key::Escape => {
                         if *fs_state2.borrow() {
                             btn_fs_click.emit_clicked();
                         } else {
-                            win.close();
+                            ql_keys.dismiss();
                         }
                         return glib::Propagation::Stop;
                     }
-                    gdk4::Key::space => {
-                        win.close();
-                        return glib::Propagation::Stop;
-                    }
+                    gdk4::Key::space => return glib::Propagation::Stop,
                     gdk4::Key::F11 => {
                         btn_fs_click.emit_clicked();
                         return glib::Propagation::Stop;
@@ -395,6 +392,12 @@ impl QuickLookWindow {
             glib::Propagation::Proceed
         });
 
+        let ql_release = self.clone();
+        key_controller.connect_key_released(move |_, keyval, _, _| {
+            if keyval == gdk4::Key::space {
+                ql_release.dismiss();
+            }
+        });
         self.window.add_controller(key_controller);
     }
 
@@ -536,20 +539,29 @@ impl QuickLookWindow {
         let file_name = path.file_name().and_then(|n| n.to_str()).unwrap_or("File");
         self.set_title_text(file_name);
 
-        // Update "Open with <App>" button
+        // Folder previews stay inside Findx. Opening a folder through its
+        // system association can launch a separate file manager.
+        let is_folder = path.is_dir();
+        self.btn_open.set_visible(!is_folder);
+        self.title_label
+            .set_visible(!is_folder || self.carousel.borrow().len() > 1);
+
+        // Update "Open with <App>" button for files
         let mime = shared::mime::detect_mime_type(path)
             .unwrap_or_else(|_| "application/octet-stream".to_string());
-        if let Some(app_info) = gio::AppInfo::default_for_type(&mime, false) {
+        if !is_folder && let Some(app_info) = gio::AppInfo::default_for_type(&mime, false) {
             let app_name = app_info.name().to_string();
             let icon = app_info.icon().and_then(|i| i.to_string());
             self.set_open_app(&app_name, icon.as_deref());
         } else {
             self.btn_open.set_label("Open");
-            self.btn_open.set_icon_name("document-open-symbolic");
+            self.btn_open.set_icon_name("findx-document-open-symbolic");
         }
 
         // Fast-path thumbnail resolution (<10ms)
-        if let Some(fast_thumb) = self.engine.get_fast_path_thumbnail(path, Some(&mime)) {
+        if !is_folder
+            && let Some(fast_thumb) = self.engine.get_fast_path_thumbnail(path, Some(&mime))
+        {
             let file = gio::File::for_path(&fast_thumb);
             self.image_viewport.picture.set_file(Some(&file));
             self.stack.set_visible_child_name("image");
@@ -584,6 +596,7 @@ impl QuickLookWindow {
             self.load_active_preview(&path);
         }
 
+        self.animate_visibility(true);
         self.window.present();
     }
 
@@ -659,8 +672,54 @@ impl QuickLookWindow {
         }
     }
 
-    /// Hides the Quick Look window.
+    /// Animates the preview content using the GTK frame clock.
+    fn animate_visibility(&self, showing: bool) {
+        let generation = self.animation_generation.get().wrapping_add(1);
+        self.animation_generation.set(generation);
+        let current_generation = Rc::clone(&self.animation_generation);
+        let start = Cell::new(None);
+        let overlay = self.overlay.clone();
+        let window = self.window.downgrade();
+        if showing {
+            overlay.set_opacity(0.0);
+            overlay.set_margin_top(6);
+        }
+        let initial_opacity = overlay.opacity();
+        let initial_margin = overlay.margin_top();
+        overlay.add_tick_callback(move |widget, clock| {
+            if current_generation.get() != generation {
+                return glib::ControlFlow::Break;
+            }
+            let now = clock.frame_time();
+            let started = start.get().unwrap_or_else(|| {
+                start.set(Some(now));
+                now
+            });
+            let duration = if showing { 160_000.0 } else { 120_000.0 };
+            let progress = ((now - started) as f64 / duration).clamp(0.0, 1.0);
+            let eased = 1.0 - (1.0 - progress).powi(3);
+            let target = if showing { 1.0 } else { 0.0 };
+            widget.set_opacity(initial_opacity + (target - initial_opacity) * eased);
+            let target_margin = if showing { 0 } else { 4 };
+            widget.set_margin_top(
+                (f64::from(initial_margin) + f64::from(target_margin - initial_margin) * eased)
+                    .round() as i32,
+            );
+            if progress >= 1.0 {
+                if !showing && let Some(window) = window.upgrade() {
+                    window.close();
+                }
+                glib::ControlFlow::Break
+            } else {
+                glib::ControlFlow::Continue
+            }
+        });
+    }
+
+    /// Closes the preview after its exit animation.
     pub fn dismiss(&self) {
-        self.window.close();
+        if self.window.is_visible() {
+            self.animate_visibility(false);
+        }
     }
 }

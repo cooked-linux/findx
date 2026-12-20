@@ -170,13 +170,13 @@ pub fn guess_icon_for_path(path: &Path, is_dir: bool) -> &'static str {
         .and_then(|e| e.to_str())
         .map(str::to_lowercase);
     match ext.as_deref() {
-        Some("png" | "jpg" | "jpeg" | "gif" | "webp" | "svg") => "image-x-generic",
-        Some("mp4" | "mkv" | "mov" | "avi" | "webm") => "video-x-generic",
-        Some("mp3" | "flac" | "wav" | "aac" | "ogg") => "audio-x-generic",
+        Some("png" | "jpg" | "jpeg" | "gif" | "webp" | "svg") => "findx-image-x-generic-symbolic",
+        Some("mp4" | "mkv" | "mov" | "avi" | "webm") => "findx-video-x-generic-symbolic",
+        Some("mp3" | "flac" | "wav" | "aac" | "ogg") => "findx-audio-x-generic-symbolic",
         Some("pdf") => "application-pdf",
-        Some("zip" | "tar" | "gz" | "bz2" | "xz" | "7z") => "package-x-generic",
+        Some("zip" | "tar" | "gz" | "bz2" | "xz" | "7z") => "findx-package-x-generic-symbolic",
         Some("rs" | "c" | "cpp" | "py" | "js" | "ts" | "html" | "css") => "text-x-script",
-        _ => "text-x-generic",
+        _ => "findx-text-x-generic-symbolic",
     }
 }
 

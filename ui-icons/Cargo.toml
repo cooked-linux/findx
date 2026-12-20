@@ -1,0 +1,11 @@
+[package]
+name = "findx-ui-icons"
+version = "0.1.0"
+edition = "2024"
+build = "build.rs"
+
+[lints]
+workspace = true
+
+[dependencies]
+gtk4 = { version = "0.9", features = ["v4_12"] }

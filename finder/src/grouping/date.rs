@@ -53,6 +53,7 @@ pub fn all_date_group_keys() -> Vec<GroupKey> {
 #[must_use]
 pub fn classify_date(item: &FileItem, dimension: GroupDimension, now: DateTime<Local>) -> GroupKey {
     let timestamp = match dimension {
+        GroupDimension::DateLastOpened => item.metadata.accessed,
         GroupDimension::DateAdded => item.metadata.created.or(item.metadata.modified),
         _ => item.metadata.modified.or(item.metadata.created),
     };

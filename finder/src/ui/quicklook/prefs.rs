@@ -18,8 +18,8 @@ pub struct QuickLookConfig {
 impl Default for QuickLookConfig {
     fn default() -> Self {
         Self {
-            window_width: 800,
-            window_height: 600,
+            window_width: 520,
+            window_height: 340,
             volume_level: 0.85,
             is_fullscreen: false,
         }

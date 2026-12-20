@@ -8,6 +8,10 @@ pub enum GroupDimension {
     /// No grouping applied; flat list.
     #[default]
     None,
+    /// Grouped by the initial letter of the name.
+    Name,
+    /// Grouped by last access time.
+    DateLastOpened,
     /// Categorized by MIME kind (Folders, Images, Audio, Documents, etc.).
     Kind,
     /// Partitioned into relative temporal bins based on last modification time.
@@ -26,6 +30,8 @@ impl GroupDimension {
     pub const fn label(&self) -> &'static str {
         match self {
             Self::None => "None",
+            Self::Name => "Name",
+            Self::DateLastOpened => "Date Last Opened",
             Self::Kind => "Kind",
             Self::DateModified => "Date Modified",
             Self::DateAdded => "Date Added",

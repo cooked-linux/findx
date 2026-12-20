@@ -101,6 +101,7 @@ fn main() -> glib::ExitCode {
     };
 
     let app = gtk4::Application::builder().application_id(APP_ID).build();
+    app.connect_startup(|_| findx_ui_icons::install());
 
     let window_holder: Rc<RefCell<Option<SpotlightWindow>>> = Rc::new(RefCell::new(None));
     let daemon_rx_holder = Rc::new(RefCell::new(Some(daemon_rx)));

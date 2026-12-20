@@ -123,3 +123,34 @@ mod tests {
         assert_eq!(img2.to_rgba8().get_pixel(1, 0), &Rgba([255, 0, 0, 255]));
     }
 }
+
+#[cfg(test)]
+mod orientation_file_tests {
+    use super::*;
+
+    #[test]
+    #[allow(clippy::unwrap_used, clippy::expect_used)]
+    fn jpeg_exif_is_applied_before_scaling() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("oriented.jpg");
+        let mut jpeg = Vec::new();
+        image::codecs::jpeg::JpegEncoder::new(&mut jpeg)
+            .encode(&[120; 18], 3, 2, image::ExtendedColorType::Rgb8)
+            .unwrap();
+        // Little-endian TIFF IFD with the EXIF Orientation tag.
+        for (orientation, dimensions) in [(1_u8, (3, 2)), (6, (2, 3)), (8, (2, 3))] {
+            let exif = [
+                b'E', b'x', b'i', b'f', 0, 0, b'I', b'I', 42, 0, 8, 0, 0, 0,
+                1, 0, 0x12, 0x01, 3, 0, 1, 0, 0, 0, orientation, 0, 0, 0, 0, 0, 0, 0,
+            ];
+            let mut tagged = jpeg[..2].to_vec();
+            tagged.extend_from_slice(&[0xff, 0xe1]);
+            tagged.extend_from_slice(&u16::try_from(exif.len() + 2).unwrap().to_be_bytes());
+            tagged.extend_from_slice(&exif);
+            tagged.extend_from_slice(&jpeg[2..]);
+            std::fs::write(&path, tagged).unwrap();
+            let thumbnail = generate_thumbnail_image(&path, 128).unwrap();
+            assert_eq!(thumbnail.dimensions(), dimensions);
+        }
+    }
+}

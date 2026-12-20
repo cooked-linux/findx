@@ -342,7 +342,7 @@ impl OriginGroup {
             .build();
 
         let open_btn = gtk4::Button::builder()
-            .icon_name("web-browser-symbolic")
+            .icon_name("findx-web-browser-symbolic")
             .tooltip_text("Open URL in browser")
             .valign(gtk4::Align::Center)
             .css_classes(["flat"])

@@ -24,3 +24,12 @@ Prioridad P0–P1. Depende de las referencias visuales.
 - Toolbar utilizable en ventanas estrechas.
 - Comparación visual aprobada en tema claro y oscuro.
 - Controles accesibles mediante teclado y tecnologías de asistencia.
+
+## Avance
+
+- La barra mueve las acciones secundarias al menú «More actions» al reducir el ancho. La búsqueda y los controles de vista permanecen disponibles.
+- Las filas de favoritos, ubicaciones y etiquetas admiten foco y activación con Enter o Espacio. Los controles de la barra tienen nombres accesibles e indicador de foco.
+- Las rutas y la barra de búsqueda admiten desplazamiento horizontal cuando falta espacio.
+- Se comprobó la ventana en XWayland a [600 × 480](visual-verification/finder-toolbar-compact.png) y [874 × 480](visual-verification/finder-toolbar-medium.png). La barra se recompone sin recortar los controles en estas capturas.
+
+Quedan pendientes la validación manual con lector de pantalla, el compositor Wayland nativo y la aprobación visual final. La integración de Galería se trabaja por separado.

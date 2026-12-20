@@ -1,9 +1,10 @@
 //! Tags section models, macOS canonical color palettes, and database tag cache reader.
 
+use std::collections::{BTreeMap, HashSet};
 use std::path::PathBuf;
 
 use shared::db::{Database, list_all_tags, query_paths_by_tag};
-use shared::models::TagColor;
+use shared::models::{FileTag, TagColor};
 
 use crate::sidebar::models::{SidebarEntryKind, SidebarItem};
 
@@ -86,21 +87,53 @@ pub fn load_user_tags() -> Vec<TagItem> {
 /// Reads user tags from an active database connection.
 #[must_use]
 pub fn load_user_tags_from_db(db: &Database) -> Vec<TagItem> {
-    let Ok(raw_tags) = list_all_tags(db) else {
-        return Vec::new();
-    };
-
-    raw_tags
-        .into_iter()
-        .map(|(name, count)| {
-            let color = TagColor::from_name(&name);
-            let hex = resolve_tag_color_css(color);
-            TagItem {
-                label: name,
-                color,
-                hex_color: hex,
-                file_count: count,
+    let mut tags: BTreeMap<String, (Option<TagColor>, HashSet<PathBuf>)> = BTreeMap::new();
+    if let Ok(raw_tags) = list_all_tags(db) {
+        for (name, _) in raw_tags {
+            let Ok(paths) = query_paths_by_tag(db, &name) else {
+                continue;
+            };
+            let stored_color: Option<String> = db.query_row(
+                "SELECT tag_color FROM tag_cache WHERE tag_name = ?1 AND tag_color IS NOT NULL LIMIT 1",
+                [&name],
+                |row| row.get(0),
+            ).ok();
+            let color = stored_color
+                .as_deref()
+                .and_then(TagColor::from_name)
+                .or_else(|| TagColor::from_name(&name));
+            for path in paths.into_iter().map(PathBuf::from) {
+                tags.entry(name.clone())
+                    .or_insert_with(|| (color, HashSet::new()))
+                    .1
+                    .insert(path);
             }
+        }
+    }
+    // Earlier versions stored tags only in file_tags.
+    if let Ok(mut stmt) = db.prepare("SELECT file_path, tags_json FROM file_tags")
+        && let Ok(rows) = stmt.query_map([], |row| {
+            Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?))
+        })
+    {
+        for (path, json) in rows.flatten() {
+            let path = PathBuf::from(path);
+            if let Ok(file_tags) = serde_json::from_str::<Vec<FileTag>>(&json) {
+                for tag in file_tags {
+                    tags.entry(tag.name)
+                        .or_insert_with(|| (tag.color, HashSet::new()))
+                        .1
+                        .insert(path.clone());
+                }
+            }
+        }
+    }
+    tags.into_iter()
+        .map(|(label, (color, paths))| TagItem {
+            label,
+            color,
+            hex_color: resolve_tag_color_css(color),
+            file_count: u64::try_from(paths.len()).unwrap_or(u64::MAX),
         })
         .collect()
 }
@@ -124,7 +157,7 @@ pub fn tag_to_sidebar_item(tag: &TagItem) -> SidebarItem {
     SidebarItem {
         id: format!("tag:{}", tag.label),
         display_name: tag.label.clone(),
-        icon_name: "tag-symbolic".to_string(),
+        icon_name: "findx-tag-symbolic".to_string(),
         kind: SidebarEntryKind::Tag {
             color: tag.color,
             label: tag.label.clone(),
@@ -137,6 +170,23 @@ pub fn tag_to_sidebar_item(tag: &TagItem) -> SidebarItem {
 #[allow(clippy::unwrap_used, clippy::expect_used)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn sidebar_reflects_tag_index_changes() {
+        let db = Database::open_in_memory().unwrap();
+        assert!(load_user_tags_from_db(&db).is_empty());
+        let file = tempfile::NamedTempFile::new().unwrap();
+        let path = file.path().to_path_buf();
+        let tags = [FileTag::new("Red", Some(TagColor::Red))];
+        crate::metadata::sync_file_tags(&db, &path, &tags).unwrap();
+        let listed = load_user_tags_from_db(&db);
+        assert_eq!(listed.len(), 1);
+        assert_eq!(listed[0].label, "Red");
+        assert_eq!(listed[0].file_count, 1);
+        assert_eq!(listed[0].color, Some(TagColor::Red));
+        crate::metadata::remove_file_tags(&db, &path).unwrap();
+        assert!(load_user_tags_from_db(&db).is_empty());
+    }
 
     #[test]
     fn test_canonical_tags_count_and_colors() {

@@ -207,6 +207,7 @@ fn test_gtk_quicklook_window_and_viewports() {
             mime_type: "application/gzip".to_string(),
             modified: Some(SystemTime::now()),
             icon_name: "package-x-generic".to_string(),
+            item_count: None,
         };
 
         fallback_vp.load_data(&card);

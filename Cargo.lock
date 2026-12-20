@@ -721,6 +721,7 @@ dependencies = [
  "chrono",
  "dashmap",
  "filetime",
+ "findx-ui-icons",
  "gdk4",
  "gio",
  "glib",
@@ -748,6 +749,13 @@ dependencies = [
  "xattr",
  "xdg",
  "zbus",
+]
+
+[[package]]
+name = "findx-ui-icons"
+version = "0.1.0"
+dependencies = [
+ "gtk4",
 ]
 
 [[package]]
@@ -2528,6 +2536,7 @@ dependencies = [
  "anyhow",
  "async-trait",
  "chrono",
+ "findx-ui-icons",
  "gdk4",
  "glib",
  "gtk4",

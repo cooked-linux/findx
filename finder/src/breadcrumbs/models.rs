@@ -97,7 +97,7 @@ impl BreadcrumbLineage {
                     segments.push(PathSegment {
                         name: "Computer".to_string(),
                         path: PathBuf::from("/"),
-                        icon_name: "drive-harddisk-symbolic".to_string(),
+                        icon_name: "findx-drive-harddisk-symbolic".to_string(),
                         is_directory: true,
                         is_root: true,
                         is_leaf: false,
@@ -129,7 +129,7 @@ impl BreadcrumbLineage {
             segments.push(PathSegment {
                 name: "Computer".to_string(),
                 path: PathBuf::from("/"),
-                icon_name: "drive-harddisk-symbolic".to_string(),
+                icon_name: "findx-drive-harddisk-symbolic".to_string(),
                 is_directory: true,
                 is_root: true,
                 is_leaf: false,
@@ -196,18 +196,18 @@ pub fn resolve_folder_icon(path: &Path, name: &str) -> String {
     if let Ok(home) = std::env::var("HOME")
         && path == Path::new(&home)
     {
-        return "user-home-symbolic".to_string();
+        return "findx-user-home-symbolic".to_string();
     }
     match name.to_ascii_lowercase().as_str() {
-        "home" => "user-home-symbolic".to_string(),
-        "desktop" => "user-desktop-symbolic".to_string(),
-        "documents" => "folder-documents-symbolic".to_string(),
-        "downloads" => "folder-download-symbolic".to_string(),
-        "music" => "folder-music-symbolic".to_string(),
-        "pictures" => "folder-pictures-symbolic".to_string(),
-        "videos" => "folder-videos-symbolic".to_string(),
-        "trash" => "user-trash-symbolic".to_string(),
-        _ => "folder-symbolic".to_string(),
+        "home" => "findx-user-home-symbolic".to_string(),
+        "desktop" => "findx-user-desktop-symbolic".to_string(),
+        "documents" => "findx-folder-documents-symbolic".to_string(),
+        "downloads" => "findx-folder-download-symbolic".to_string(),
+        "music" => "findx-folder-music-symbolic".to_string(),
+        "pictures" => "findx-folder-pictures-symbolic".to_string(),
+        "videos" => "findx-folder-videos-symbolic".to_string(),
+        "trash" => "findx-user-trash-symbolic".to_string(),
+        _ => "findx-folder-symbolic".to_string(),
     }
 }
 
@@ -216,35 +216,37 @@ pub fn resolve_folder_icon(path: &Path, name: &str) -> String {
 pub fn resolve_file_icon(path: &Path) -> String {
     if let Ok(mime) = shared::mime::detect_mime_type(path) {
         if mime.starts_with("image/") {
-            return "image-x-generic-symbolic".to_string();
+            return "findx-image-x-generic-symbolic".to_string();
         }
         if mime.starts_with("audio/") {
-            return "audio-x-generic-symbolic".to_string();
+            return "findx-audio-x-generic-symbolic".to_string();
         }
         if mime.starts_with("video/") {
-            return "video-x-generic-symbolic".to_string();
+            return "findx-video-x-generic-symbolic".to_string();
         }
         if mime == "application/pdf" {
-            return "application-pdf-symbolic".to_string();
+            return "findx-application-pdf-symbolic".to_string();
         }
         if matches!(
             mime.as_str(),
             "application/zip" | "application/x-tar" | "application/gzip"
         ) {
-            return "package-x-generic-symbolic".to_string();
+            return "findx-package-x-generic-symbolic".to_string();
         }
     }
     path.extension().and_then(|e| e.to_str()).map_or_else(
-        || "text-x-generic-symbolic".to_string(),
+        || "findx-text-x-generic-symbolic".to_string(),
         |ext| match ext.to_ascii_lowercase().as_str() {
             "png" | "jpg" | "jpeg" | "svg" | "webp" | "gif" => {
-                "image-x-generic-symbolic".to_string()
+                "findx-image-x-generic-symbolic".to_string()
             }
-            "mp3" | "wav" | "flac" | "ogg" => "audio-x-generic-symbolic".to_string(),
-            "mp4" | "mkv" | "webm" | "avi" => "video-x-generic-symbolic".to_string(),
-            "pdf" => "application-pdf-symbolic".to_string(),
-            "zip" | "tar" | "gz" | "bz2" | "xz" | "7z" => "package-x-generic-symbolic".to_string(),
-            _ => "text-x-generic-symbolic".to_string(),
+            "mp3" | "wav" | "flac" | "ogg" => "findx-audio-x-generic-symbolic".to_string(),
+            "mp4" | "mkv" | "webm" | "avi" => "findx-video-x-generic-symbolic".to_string(),
+            "pdf" => "findx-application-pdf-symbolic".to_string(),
+            "zip" | "tar" | "gz" | "bz2" | "xz" | "7z" => {
+                "findx-package-x-generic-symbolic".to_string()
+            }
+            _ => "findx-text-x-generic-symbolic".to_string(),
         },
     )
 }
@@ -308,7 +310,7 @@ mod tests {
         assert!(!leaf.is_root);
         assert!(!leaf.is_directory);
         assert!(leaf.is_leaf);
-        assert_eq!(leaf.icon_name, "text-x-generic-symbolic");
+        assert_eq!(leaf.icon_name, "findx-text-x-generic-symbolic");
     }
 
     #[test]
@@ -325,22 +327,22 @@ mod tests {
         assert_eq!(leaf.path, PathBuf::from("/home/user/image.png"));
         assert!(leaf.is_leaf);
         assert!(!leaf.is_directory);
-        assert_eq!(leaf.icon_name, "image-x-generic-symbolic");
+        assert_eq!(leaf.icon_name, "findx-image-x-generic-symbolic");
     }
 
     #[test]
     fn test_resolve_folder_icon() {
         assert_eq!(
             resolve_folder_icon(Path::new("/home/user/Documents"), "Documents"),
-            "folder-documents-symbolic"
+            "findx-folder-documents-symbolic"
         );
         assert_eq!(
             resolve_folder_icon(Path::new("/home/user/Downloads"), "Downloads"),
-            "folder-download-symbolic"
+            "findx-folder-download-symbolic"
         );
         assert_eq!(
             resolve_folder_icon(Path::new("/home/user/custom"), "custom"),
-            "folder-symbolic"
+            "findx-folder-symbolic"
         );
     }
 }

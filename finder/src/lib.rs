@@ -11,6 +11,8 @@ pub mod history;
 pub mod metadata;
 pub mod operations;
 pub mod quicklook;
+pub mod pdf_thumbnail;
+pub mod office_thumbnail;
 pub mod search;
 pub mod service;
 pub mod sidebar;

@@ -188,15 +188,15 @@ mod tests {
         let file2 = NamedTempFile::new().unwrap();
 
         let tag = shared::models::FileTag::new("ProjectAlpha", Some(TagColor::Yellow));
-        crate::ui::tagging::menu::apply_tag_to_paths(
+        let db = Database::open_in_memory().unwrap();
+        crate::ui::tagging::menu::apply_tag_to_paths_with_db(
             &[file1.path().to_path_buf(), file2.path().to_path_buf()],
             &tag,
+            Some(&db),
         );
 
-        if let Ok(db) = Database::open_default() {
-            let matched = query_matching_tag_paths(&db, "ProjectAlpha");
-            assert!(matched.contains(&file1.path().to_path_buf()));
-            assert!(matched.contains(&file2.path().to_path_buf()));
-        }
+        let matched = query_matching_tag_paths(&db, "ProjectAlpha");
+        assert!(matched.contains(&file1.path().to_path_buf()));
+        assert!(matched.contains(&file2.path().to_path_buf()));
     }
 }

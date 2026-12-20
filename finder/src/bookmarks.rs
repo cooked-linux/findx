@@ -65,22 +65,22 @@ impl BookmarkEntry {
     #[must_use]
     pub fn icon_name(&self) -> &'static str {
         if self.uri.starts_with("trash://") {
-            return "user-trash-symbolic";
+            return "findx-user-trash-symbolic";
         }
         if is_saved_search_path(&self.path) {
-            return "folder-saved-search-symbolic";
+            return "findx-folder-saved-search-symbolic";
         }
         let name_lower = self.display_name().to_ascii_lowercase();
         match name_lower.as_str() {
-            "home" => "user-home-symbolic",
-            "desktop" => "user-desktop-symbolic",
-            "documents" => "folder-documents-symbolic",
-            "downloads" => "folder-download-symbolic",
-            "music" => "folder-music-symbolic",
-            "pictures" => "folder-pictures-symbolic",
-            "videos" => "folder-videos-symbolic",
-            "trash" => "user-trash-symbolic",
-            _ => "folder-symbolic",
+            "home" => "findx-user-home-symbolic",
+            "desktop" => "findx-user-desktop-symbolic",
+            "documents" => "findx-folder-documents-symbolic",
+            "downloads" => "findx-folder-download-symbolic",
+            "music" => "findx-folder-music-symbolic",
+            "pictures" => "findx-folder-pictures-symbolic",
+            "videos" => "findx-folder-videos-symbolic",
+            "trash" => "findx-user-trash-symbolic",
+            _ => "findx-folder-symbolic",
         }
     }
 }

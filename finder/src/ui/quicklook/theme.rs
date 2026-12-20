@@ -4,7 +4,7 @@
 pub const QUICKLOOK_CSS: &str = r"
 /* Quick Look Floating Window */
 .quicklook-window {
-    background: alpha(var(--window-bg-color, #1e1e24), 0.88);
+    background: var(--window-bg-color, #1e1e24);
     border: 1px solid alpha(var(--border-color, #ffffff), 0.12);
     border-radius: 14px;
     box-shadow: 0 24px 64px rgba(0, 0, 0, 0.45);

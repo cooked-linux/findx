@@ -21,7 +21,7 @@ fn test_ancestry_segment_decomposition_root() {
     assert!(root.is_root);
     assert!(root.is_directory);
     assert!(!root.is_leaf);
-    assert_eq!(root.icon_name, "drive-harddisk-symbolic");
+    assert_eq!(root.icon_name, "findx-drive-harddisk-symbolic");
 }
 
 #[test]
@@ -84,7 +84,7 @@ fn test_ancestry_segment_decomposition_file_leaf() {
     assert!(!leaf.is_root);
     assert!(!leaf.is_directory);
     assert!(leaf.is_leaf);
-    assert_eq!(leaf.icon_name, "text-x-generic-symbolic");
+    assert_eq!(leaf.icon_name, "findx-text-x-generic-symbolic");
 }
 
 #[test]
@@ -106,7 +106,7 @@ fn test_ancestry_segment_decomposition_explicit_selection() {
     assert_eq!(leaf.path, PathBuf::from("/home/user/documents/report.pdf"));
     assert!(leaf.is_leaf);
     assert!(!leaf.is_directory);
-    assert_eq!(leaf.icon_name, "application-pdf-symbolic");
+    assert_eq!(leaf.icon_name, "findx-application-pdf-symbolic");
 }
 
 #[test]
@@ -323,35 +323,35 @@ fn test_map_key_to_window_action_toggle_path_bar() {
 fn test_folder_and_file_icon_resolution() {
     assert_eq!(
         resolve_folder_icon(Path::new("/home/user/Music"), "Music"),
-        "folder-music-symbolic"
+        "findx-folder-music-symbolic"
     );
     assert_eq!(
         resolve_folder_icon(Path::new("/home/user/Pictures"), "Pictures"),
-        "folder-pictures-symbolic"
+        "findx-folder-pictures-symbolic"
     );
     assert_eq!(
         resolve_folder_icon(Path::new("/home/user/Videos"), "Videos"),
-        "folder-videos-symbolic"
+        "findx-folder-videos-symbolic"
     );
 
     assert_eq!(
         resolve_file_icon(Path::new("/path/to/archive.zip")),
-        "package-x-generic-symbolic"
+        "findx-package-x-generic-symbolic"
     );
     assert_eq!(
         resolve_file_icon(Path::new("/path/to/photo.jpg")),
-        "image-x-generic-symbolic"
+        "findx-image-x-generic-symbolic"
     );
     assert_eq!(
         resolve_file_icon(Path::new("/path/to/song.mp3")),
-        "audio-x-generic-symbolic"
+        "findx-audio-x-generic-symbolic"
     );
     assert_eq!(
         resolve_file_icon(Path::new("/path/to/video.mp4")),
-        "video-x-generic-symbolic"
+        "findx-video-x-generic-symbolic"
     );
     assert_eq!(
         resolve_file_icon(Path::new("/path/to/document.pdf")),
-        "application-pdf-symbolic"
+        "findx-application-pdf-symbolic"
     );
 }

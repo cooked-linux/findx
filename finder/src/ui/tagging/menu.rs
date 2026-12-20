@@ -105,7 +105,14 @@ impl MultiSelectionSummary {
 /// Applies a tag to all specified file paths, syncing xattr, central database, and badge cache.
 pub fn apply_tag_to_paths(paths: &[PathBuf], tag: &FileTag) {
     let pool_opt = Database::open_default().ok();
+    apply_tag_to_paths_with_db(paths, tag, pool_opt.as_deref());
+}
 
+pub(super) fn apply_tag_to_paths_with_db(
+    paths: &[PathBuf],
+    tag: &FileTag,
+    pool_opt: Option<&rusqlite::Connection>,
+) {
     for path in paths {
         let mut tags =
             crate::metadata::ExtendedAttributesService::get_tags(path).unwrap_or_default();
@@ -120,11 +127,7 @@ pub fn apply_tag_to_paths(paths: &[PathBuf], tag: &FileTag) {
             tags.push(tag.clone());
         }
 
-        let _ = crate::metadata::ExtendedAttributesService::set_tags(path, &tags);
-        if let Some(ref pool) = pool_opt {
-            let _ = crate::metadata::sync_file_tags(pool, path, &tags);
-        }
-        TagBadgeCache::global().invalidate(path);
+        save_tags(path, &tags, pool_opt);
     }
 }
 
@@ -137,11 +140,7 @@ pub fn remove_tag_from_paths(paths: &[PathBuf], tag_name: &str) {
             crate::metadata::ExtendedAttributesService::get_tags(path).unwrap_or_default();
         tags.retain(|t| !t.name.eq_ignore_ascii_case(tag_name));
 
-        let _ = crate::metadata::ExtendedAttributesService::set_tags(path, &tags);
-        if let Some(ref pool) = pool_opt {
-            let _ = crate::metadata::sync_file_tags(pool, path, &tags);
-        }
-        TagBadgeCache::global().invalidate(path);
+        save_tags(path, &tags, pool_opt.as_deref());
     }
 }
 
@@ -159,22 +158,32 @@ pub fn toggle_color_on_paths(paths: &[PathBuf], color: TagColor, active: bool) {
                 .find(|t| t.name.eq_ignore_ascii_case(color.display_name()))
             {
                 existing.color = Some(color);
-            } else if let Some(first) = tags.first_mut() {
-                first.color = Some(color);
             } else {
                 tags.push(FileTag::new(color.display_name(), Some(color)));
             }
         } else {
-            tags.retain(|t| {
-                !t.name.eq_ignore_ascii_case(color.display_name()) && t.color != Some(color)
-            });
+            tags.retain(|t| !t.name.eq_ignore_ascii_case(color.display_name()));
+            for tag in &mut tags {
+                if tag.color == Some(color) {
+                    tag.color = None;
+                }
+            }
         }
 
-        let _ = crate::metadata::ExtendedAttributesService::set_tags(path, &tags);
-        if let Some(ref pool) = pool_opt {
-            let _ = crate::metadata::sync_file_tags(pool, path, &tags);
-        }
-        TagBadgeCache::global().invalidate(path);
+        save_tags(path, &tags, pool_opt.as_deref());
+    }
+}
+
+fn save_tags(path: &std::path::Path, tags: &[FileTag], db: Option<&rusqlite::Connection>) {
+    if let Err(error) = crate::metadata::ExtendedAttributesService::set_tags(path, tags) {
+        tracing::warn!(?path, %error, "Failed to save file tags");
+        return;
+    }
+    TagBadgeCache::global().invalidate(path);
+    if let Some(db) = db
+        && let Err(error) = crate::metadata::sync_file_tags(db, path, tags)
+    {
+        tracing::warn!(?path, %error, "Failed to update tag index");
     }
 }
 

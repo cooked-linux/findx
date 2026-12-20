@@ -16,6 +16,10 @@ pub struct FallbackViewport {
     pub icon_image: gtk4::Image,
     /// Bold primary filename label.
     pub title_label: gtk4::Label,
+    /// Compact description shown for folders.
+    pub folder_summary: gtk4::Label,
+    /// Modification date shown for folders.
+    pub folder_modified: gtk4::Label,
     /// Details grid table.
     pub details_grid: gtk4::Grid,
     /// Value label for Kind.
@@ -39,8 +43,8 @@ impl FallbackViewport {
     #[must_use]
     pub fn new() -> Self {
         let container = gtk4::Box::builder()
-            .orientation(gtk4::Orientation::Vertical)
-            .spacing(20)
+            .orientation(gtk4::Orientation::Horizontal)
+            .spacing(32)
             .halign(gtk4::Align::Center)
             .valign(gtk4::Align::Center)
             .hexpand(true)
@@ -50,28 +54,47 @@ impl FallbackViewport {
 
         // 1. 128px Centered Asset Icon
         let icon_image = gtk4::Image::builder()
-            .icon_name("text-x-generic")
-            .pixel_size(128)
+            .icon_name("findx-text-x-generic-symbolic")
+            .pixel_size(224)
             .halign(gtk4::Align::Center)
             .build();
         container.append(&icon_image);
 
-        // 2. Primary File Name (16px bold)
+        let info = gtk4::Box::builder()
+            .orientation(gtk4::Orientation::Vertical)
+            .spacing(8)
+            .valign(gtk4::Align::Center)
+            .build();
+        container.append(&info);
+
+        // Primary file name
         let title_label = gtk4::Label::builder()
             .label("File")
             .css_classes(["quicklook-fallback-title"])
-            .halign(gtk4::Align::Center)
+            .halign(gtk4::Align::Start)
             .wrap(true)
-            .justify(gtk4::Justification::Center)
+            .justify(gtk4::Justification::Left)
             .max_width_chars(40)
             .build();
-        container.append(&title_label);
+        info.append(&title_label);
+        let folder_summary = gtk4::Label::builder()
+            .halign(gtk4::Align::Start)
+            .css_classes(["quicklook-fallback-meta"])
+            .visible(false)
+            .build();
+        let folder_modified = gtk4::Label::builder()
+            .halign(gtk4::Align::Start)
+            .css_classes(["quicklook-fallback-meta"])
+            .visible(false)
+            .build();
+        info.append(&folder_summary);
+        info.append(&folder_modified);
 
         // 3. File details table (Kind, Logical Size, Physical Size, Modified)
         let details_grid = gtk4::Grid::builder()
             .row_spacing(8)
             .column_spacing(16)
-            .halign(gtk4::Align::Center)
+            .halign(gtk4::Align::Start)
             .build();
 
         let add_row = |grid: &gtk4::Grid, row: i32, key: &str| -> gtk4::Label {
@@ -96,12 +119,14 @@ impl FallbackViewport {
         let physical_size_val = add_row(&details_grid, 2, "Size on Disk");
         let modified_val = add_row(&details_grid, 3, "Modified");
 
-        container.append(&details_grid);
+        info.append(&details_grid);
 
         Self {
             container,
             icon_image,
             title_label,
+            folder_summary,
+            folder_modified,
             details_grid,
             kind_val,
             size_val,
@@ -118,8 +143,31 @@ impl FallbackViewport {
 
     /// Loads and renders preview metadata from [`FallbackCardData`].
     pub fn load_data(&self, card: &FallbackCardData) {
-        self.icon_image.set_icon_name(Some(&card.icon_name));
+        let is_folder = card.item_count.is_some() || card.icon_name == "findx-folder-color";
+        let icon = if is_folder {
+            crate::ui::icons::grid_view::folder_icon_for_path(&card.path)
+        } else {
+            &card.icon_name
+        };
+        self.icon_image.set_icon_name(Some(icon));
         self.title_label.set_label(&card.file_name);
+        self.details_grid.set_visible(!is_folder);
+        self.folder_summary.set_visible(is_folder);
+        self.folder_modified
+            .set_visible(is_folder && card.modified.is_some());
+        if is_folder {
+            let size = format_byte_size(card.file_size);
+            let summary = match card.item_count {
+                Some(1) => format!("{size}, 1 item"),
+                Some(count) => format!("{size}, {count} items"),
+                None => size,
+            };
+            self.folder_summary.set_label(&summary);
+            self.folder_modified.set_label(&format!(
+                "Last modified {}",
+                format_system_time(card.modified)
+            ));
+        }
 
         self.kind_val.set_label(&card.mime_type);
 

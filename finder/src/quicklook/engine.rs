@@ -131,10 +131,15 @@ impl QuickLookEngine {
             preferred_size,
         };
 
-        let generator = self
-            .generators
-            .iter()
-            .find(|g| g.can_handle(&req.mime_type, &req.path));
+        // Directories can have names resembling files, such as "notes.rs".
+        // Always present their metadata instead of attempting to decode them.
+        let generator = if req.path.is_dir() {
+            None
+        } else {
+            self.generators
+                .iter()
+                .find(|g| g.can_handle(&req.mime_type, &req.path))
+        };
 
         let res = match generator {
             Some(generator) => generator.generate(&req).await,
@@ -197,6 +202,30 @@ mod tests {
         async fn generate(&self, req: &PreviewRequest) -> Result<PreviewPayload> {
             tokio::time::sleep(self.delay).await;
             FallbackGenerator.generate(req).await
+        }
+    }
+
+    #[tokio::test]
+    async fn test_directory_with_file_extension_uses_folder_card() {
+        let root = tempfile::tempdir().unwrap();
+        let folder = root.path().join("notes.rs");
+        std::fs::create_dir(&folder).unwrap();
+        std::fs::write(folder.join("a.txt"), b"hello").unwrap();
+        let nested = folder.join("nested");
+        std::fs::create_dir(&nested).unwrap();
+        std::fs::write(nested.join("b.txt"), b"world").unwrap();
+
+        let payload = QuickLookEngine::new()
+            .load_preview(&folder, (680, 380))
+            .await
+            .unwrap();
+        match payload {
+            PreviewPayload::FallbackCard(card) => {
+                assert_eq!(card.item_count, Some(2));
+                assert_eq!(card.file_size, 10);
+                assert_eq!(card.icon_name, "findx-folder-color");
+            }
+            other => panic!("Expected folder card, got {other:?}"),
         }
     }
 
@@ -275,11 +304,15 @@ mod tests {
 
     #[tokio::test]
     async fn test_engine_fast_path_thumbnail() {
+        let cache_dir = tempfile::tempdir().unwrap();
         let temp_file = NamedTempFile::with_suffix(".png").unwrap();
         let img = image::RgbaImage::new(128, 128);
         img.save(temp_file.path()).unwrap();
 
-        let engine = QuickLookEngine::new();
+        let mut engine = QuickLookEngine::new();
+        engine.thumbnail_cache = Arc::new(ThumbnailCache::with_cache_dir(
+            cache_dir.path().join("thumbnails"),
+        ));
         let thumb_path = engine.get_fast_path_thumbnail(temp_file.path(), Some("image/png"));
         assert!(
             thumb_path.is_some(),

@@ -159,7 +159,7 @@ impl PathBarWidget {
             PathSegment::new(
                 "Tags",
                 PathBuf::from("/"),
-                "tag-symbolic",
+                "findx-tag-symbolic",
                 false,
                 false,
                 false,
@@ -167,7 +167,7 @@ impl PathBarWidget {
             PathSegment::new(
                 tag_name,
                 PathBuf::from("/"),
-                "tag-symbolic",
+                "findx-tag-symbolic",
                 false,
                 false,
                 true,
@@ -476,7 +476,7 @@ impl PathBarWidget {
                     .build();
 
                 let icon = gtk4::Image::builder()
-                    .icon_name("folder-symbolic")
+                    .icon_name("findx-folder-symbolic")
                     .pixel_size(14)
                     .build();
                 row.append(&icon);

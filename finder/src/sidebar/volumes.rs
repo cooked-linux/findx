@@ -36,10 +36,10 @@ impl DiscoveredVolume {
             );
         let icon_name = match vol.connection_type {
             DriveConnectionType::Usb | DriveConnectionType::Sdio => {
-                "drive-removable-media-symbolic".to_string()
+                "findx-drive-removable-media-symbolic".to_string()
             }
-            _ if is_removable => "drive-removable-media-symbolic".to_string(),
-            _ => "drive-harddisk-symbolic".to_string(),
+            _ if is_removable => "findx-drive-removable-media-symbolic".to_string(),
+            _ => "findx-drive-harddisk-symbolic".to_string(),
         };
 
         Self {
@@ -236,9 +236,9 @@ pub fn parse_mount_lines(content: &str) -> Vec<DiscoveredVolume> {
         };
 
         let icon_name = if is_removable {
-            "drive-removable-media-symbolic".to_string()
+            "findx-drive-removable-media-symbolic".to_string()
         } else {
-            "drive-harddisk-symbolic".to_string()
+            "findx-drive-harddisk-symbolic".to_string()
         };
 
         volumes.push(DiscoveredVolume {

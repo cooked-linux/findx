@@ -5,6 +5,7 @@
 
 use std::os::unix::fs::MetadataExt;
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::UNIX_EPOCH;
 
 use rusqlite::{Connection, params};
@@ -14,6 +15,13 @@ use super::error::{MetadataError, Result};
 
 /// Connection alias for the shared database.
 pub type DatabasePool = Connection;
+
+static TAG_INDEX_REVISION: AtomicU64 = AtomicU64::new(0);
+
+/// Returns the revision of the tag index after changes made by Finder.
+pub fn tag_index_revision() -> u64 {
+    TAG_INDEX_REVISION.load(Ordering::Relaxed)
+}
 
 /// Ensures the `file_tags` table and color index exist in the database.
 ///
@@ -29,7 +37,14 @@ pub fn init_file_tags_table(pool: &DatabasePool) -> Result<()> {
              color_code INTEGER,
              indexed_mtime INTEGER
          );
-         CREATE INDEX IF NOT EXISTS idx_tag_color ON file_tags(color_code);",
+         CREATE INDEX IF NOT EXISTS idx_tag_color ON file_tags(color_code);
+         CREATE TABLE IF NOT EXISTS tag_cache (
+             path TEXT NOT NULL,
+             tag_name TEXT NOT NULL,
+             tag_color TEXT,
+             mtime INTEGER NOT NULL,
+             PRIMARY KEY (path, tag_name)
+         );",
     )?;
     Ok(())
 }
@@ -44,6 +59,27 @@ pub fn sync_file_tags(pool: &DatabasePool, path: &Path, tags: &[FileTag]) -> Res
     init_file_tags_table(pool)?;
 
     let path_str = path.to_string_lossy();
+    let mtime = std::fs::symlink_metadata(path)
+        .ok()
+        .and_then(|meta| meta.modified().ok())
+        .and_then(|time| time.duration_since(UNIX_EPOCH).ok())
+        .map_or(0, |duration| i64::try_from(duration.as_secs()).unwrap_or(0));
+    // The sidebar and autocomplete read tag_cache, while file_tags stores the
+    // full per-file record. Keep both indexes in sync with the attributes.
+    let tx = pool.unchecked_transaction()?;
+    tx.execute("DELETE FROM tag_cache WHERE path = ?1", params![path_str])?;
+    for tag in tags {
+        tx.execute(
+            "INSERT INTO tag_cache (path, tag_name, tag_color, mtime) VALUES (?1, ?2, ?3, ?4)",
+            params![
+                path_str,
+                tag.name,
+                tag.color.map(|color| color.display_name()),
+                mtime
+            ],
+        )?;
+    }
+    tx.commit()?;
     if tags.is_empty() {
         return remove_file_tags(pool, path);
     }
@@ -79,6 +115,7 @@ pub fn sync_file_tags(pool: &DatabasePool, path: &Path, tags: &[FileTag]) -> Res
         params![path_str, dev_id, inode, tags_json, color_code, mtime],
     )?;
 
+    TAG_INDEX_REVISION.fetch_add(1, Ordering::Relaxed);
     Ok(())
 }
 
@@ -93,6 +130,8 @@ pub fn remove_file_tags(pool: &DatabasePool, path: &Path) -> Result<()> {
         "DELETE FROM file_tags WHERE file_path = ?1;",
         params![path_str],
     )?;
+    pool.execute("DELETE FROM tag_cache WHERE path = ?1", params![path_str])?;
+    TAG_INDEX_REVISION.fetch_add(1, Ordering::Relaxed);
     Ok(())
 }
 

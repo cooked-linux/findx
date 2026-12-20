@@ -82,7 +82,7 @@ impl SearchBarWidget {
         let container = gtk4::Box::new(gtk4::Orientation::Horizontal, 0);
         container.add_css_class("sb");
 
-        let icon = gtk4::Image::from_icon_name("system-search-symbolic");
+        let icon = gtk4::Image::from_icon_name("findx-system-search-symbolic");
         icon.set_pixel_size(22);
         icon.add_css_class("sb-icon");
         icon.set_valign(gtk4::Align::Center);

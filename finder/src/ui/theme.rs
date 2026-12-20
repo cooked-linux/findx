@@ -567,7 +567,8 @@ pub const FINDER_CSS: &str = r"
 /// Installs the Finder CSS stylesheet onto the default display.
 pub fn install_finder_theme() {
     let provider = gtk4::CssProvider::new();
-    provider.load_from_string(FINDER_CSS);
+    let stylesheet = format!("{FINDER_CSS}\n{}", include_str!("polish.css"));
+    provider.load_from_string(&stylesheet);
     if let Some(display) = gdk4::Display::default() {
         gtk4::style_context_add_provider_for_display(
             &display,

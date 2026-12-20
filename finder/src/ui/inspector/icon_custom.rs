@@ -86,7 +86,7 @@ impl CustomIconBadge {
     pub fn new() -> Self {
         let image = gtk4::Image::builder()
             .pixel_size(64)
-            .icon_name("text-x-generic")
+            .icon_name("findx-text-x-generic-symbolic")
             .build();
 
         let button = gtk4::Button::builder()
@@ -99,7 +99,7 @@ impl CustomIconBadge {
             .build();
 
         let current_path = Rc::new(RefCell::new(None));
-        let default_icon = Rc::new(RefCell::new("text-x-generic".to_string()));
+        let default_icon = Rc::new(RefCell::new("findx-text-x-generic-symbolic".to_string()));
         let is_multi = Rc::new(RefCell::new(false));
 
         let badge = Self {
@@ -191,8 +191,9 @@ impl CustomIconBadge {
     pub fn set_multi(&self, _count: usize) {
         *self.is_multi.borrow_mut() = true;
         *self.current_path.borrow_mut() = None;
-        *self.default_icon.borrow_mut() = "document-multiple-symbolic".to_string();
-        self.image.set_icon_name(Some("document-multiple-symbolic"));
+        *self.default_icon.borrow_mut() = "findx-document-multiple-symbolic".to_string();
+        self.image
+            .set_icon_name(Some("findx-document-multiple-symbolic"));
     }
 }
 

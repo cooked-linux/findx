@@ -241,7 +241,7 @@ impl SharingPermissionsGroup {
             .build();
 
         let padlock_btn = gtk4::Button::builder()
-            .icon_name("changes-allow-symbolic")
+            .icon_name("findx-changes-allow-symbolic")
             .tooltip_text("Click padlock to make changes")
             .valign(gtk4::Align::Center)
             .css_classes(["flat", "inspector-padlock"])
@@ -339,7 +339,7 @@ impl SharingPermissionsGroup {
                         .spawn();
                 }
                 *unlocked = true;
-                padlock_clone.set_icon_name("changes-allow-symbolic");
+                padlock_clone.set_icon_name("findx-changes-allow-symbolic");
                 owner_clone.set_sensitive(true);
                 group_clone.set_sensitive(true);
                 others_clone.set_sensitive(true);
@@ -400,9 +400,9 @@ impl SharingPermissionsGroup {
         let is_writable = meta.permissions.is_user_writable;
         *self.is_unlocked.borrow_mut() = is_writable;
         self.padlock_btn.set_icon_name(if is_writable {
-            "changes-allow-symbolic"
+            "findx-changes-allow-symbolic"
         } else {
-            "changes-prevent-symbolic"
+            "findx-changes-prevent-symbolic"
         });
         self.owner_row.set_sensitive(is_writable);
         self.group_row.set_sensitive(is_writable);

@@ -223,13 +223,26 @@ impl SidebarWidget {
             }
         }
 
+        // Applications is a built-in destination, independent of user bookmarks.
+        let applications = BookmarkEntry::new(
+            "applications://",
+            crate::ui::applications::applications_path(),
+            Some("Applications".to_string()),
+        );
+        let row = self.create_applications_row(&applications);
+        self.favorites_box.append(&row);
+        self.favorite_rows
+            .borrow_mut()
+            .push((applications.path, row));
+
         for (index, b) in bookmarks.iter().enumerate() {
             let row = self.create_favorite_row(index, b);
             self.favorites_box.append(&row);
             self.favorite_rows.borrow_mut().push((b.path.clone(), row));
         }
 
-        if let Some(path) = self.active_path.borrow().clone() {
+        let active_path = self.active_path.borrow().clone();
+        if let Some(path) = active_path {
             self.set_active_path(&path);
         }
     }
@@ -253,58 +266,33 @@ impl SidebarWidget {
                     .push((vol.mount_point.clone(), row));
             }
 
-            if let Some(path) = sidebar_weak.active_path.borrow().clone() {
+            let active_path = sidebar_weak.active_path.borrow().clone();
+            if let Some(path) = active_path {
                 sidebar_weak.set_active_path(&path);
             }
         });
     }
 
-    /// Reloads the Tags section with 7 canonical macOS color dots and database tags.
+    /// Reloads the Tags section with canonical colors and custom tags.
     pub fn refresh_tags(&self) {
         clear_box_children(&self.tags_box);
         self.tag_rows.borrow_mut().clear();
 
-        // 1. Horizontal color dots row matching macOS design
-        let dots_row = gtk4::Box::builder()
-            .orientation(gtk4::Orientation::Horizontal)
-            .spacing(7)
-            .css_classes(["tags-dots-row"])
-            .build();
-
-        for &(color, name, _hex) in &MACOS_TAG_PALETTE {
-            let color_class = name.to_ascii_lowercase();
-            let dot_btn = gtk4::Button::builder()
-                .css_classes(["tg", &color_class])
-                .tooltip_text(name)
-                .build();
-
-            let sidebar_weak = self.clone();
-            let tag_name = name.to_string();
-            dot_btn.connect_clicked(move |_| {
-                sidebar_weak.emit_tag_filter(TagFilterEvent::Selected {
-                    tag_name: tag_name.clone(),
-                    color: Some(color),
-                });
-            });
-
-            dots_row.append(&dot_btn);
+        for &(color, name, _) in &MACOS_TAG_PALETTE {
+            let row = self.create_tag_row(name, Some(color));
+            self.tags_box.append(&row);
             self.tag_rows
                 .borrow_mut()
-                .push((name.to_string(), dot_btn.upcast()));
+                .push((name.to_string(), row.upcast()));
         }
-        self.tags_box.append(&dots_row);
 
-        // 2. Custom user tags from database
-        let user_tags = load_user_tags();
-        for tag in user_tags {
-            // Skip canonical tags from redundant listing
+        for tag in load_user_tags() {
             if MACOS_TAG_PALETTE
                 .iter()
                 .any(|&(_, name, _)| name.eq_ignore_ascii_case(&tag.label))
             {
                 continue;
             }
-
             let row = self.create_tag_row(&tag.label, tag.color);
             self.tags_box.append(&row);
             self.tag_rows
@@ -399,6 +387,37 @@ impl SidebarWidget {
         }
     }
 
+    fn create_applications_row(&self, entry: &BookmarkEntry) -> gtk4::Box {
+        let row = gtk4::Box::builder()
+            .orientation(gtk4::Orientation::Horizontal)
+            .spacing(8)
+            .css_classes(["si"])
+            .build();
+        let glyph = gtk4::Image::builder()
+            .icon_name("findx-applications-symbolic")
+            .pixel_size(18)
+            .css_classes(["gl"])
+            .build();
+        let label = gtk4::Label::builder()
+            .label("Applications")
+            .halign(gtk4::Align::Start)
+            .hexpand(true)
+            .build();
+        row.append(&glyph);
+        row.append(&label);
+        let sidebar = self.clone();
+        let path = entry.path.clone();
+        wire_row_keyboard(&row, "Applications", move || {
+            sidebar.emit_navigate(path.clone())
+        });
+        let sidebar = self.clone();
+        let path = entry.path.clone();
+        let click = gtk4::GestureClick::new();
+        click.connect_released(move |_, _, _, _| sidebar.emit_navigate(path.clone()));
+        row.add_controller(click);
+        row
+    }
+
     fn create_favorite_row(&self, index: usize, b: &BookmarkEntry) -> gtk4::Box {
         let row = gtk4::Box::builder()
             .orientation(gtk4::Orientation::Horizontal)
@@ -408,7 +427,7 @@ impl SidebarWidget {
 
         let glyph = gtk4::Image::builder()
             .icon_name(b.icon_name())
-            .pixel_size(13)
+            .pixel_size(18)
             .css_classes(["gl"])
             .build();
 
@@ -422,6 +441,12 @@ impl SidebarWidget {
 
         row.append(&glyph);
         row.append(&label);
+
+        let keyboard_sidebar = self.clone();
+        let keyboard_path = b.path.clone();
+        wire_row_keyboard(&row, &b.display_name(), move || {
+            keyboard_sidebar.emit_navigate(keyboard_path.clone());
+        });
 
         // Click gesture for navigation
         let gesture = gtk4::GestureClick::new();
@@ -523,7 +548,7 @@ impl SidebarWidget {
 
         let glyph = gtk4::Image::builder()
             .icon_name(&vol.icon_name)
-            .pixel_size(13)
+            .pixel_size(18)
             .css_classes(["gl"])
             .build();
 
@@ -543,6 +568,12 @@ impl SidebarWidget {
             .visible(false)
             .build();
         row.append(&spinner);
+
+        let keyboard_sidebar = self.clone();
+        let keyboard_path = vol.mount_point.clone();
+        wire_row_keyboard(&row, &vol.label, move || {
+            keyboard_sidebar.emit_navigate(keyboard_path.clone());
+        });
 
         if vol.is_ejectable {
             let eject_btn = gtk4::Button::builder()
@@ -617,6 +648,8 @@ impl SidebarWidget {
         };
         let dot = gtk4::Box::builder()
             .css_classes(["tg", color_class])
+            .halign(gtk4::Align::Center)
+            .valign(gtk4::Align::Center)
             .build();
 
         let lbl = gtk4::Label::builder()
@@ -629,6 +662,15 @@ impl SidebarWidget {
 
         row.append(&dot);
         row.append(&lbl);
+
+        let keyboard_sidebar = self.clone();
+        let keyboard_tag = label.to_string();
+        wire_row_keyboard(&row, label, move || {
+            keyboard_sidebar.emit_tag_filter(TagFilterEvent::Selected {
+                tag_name: keyboard_tag.clone(),
+                color,
+            });
+        });
 
         let gesture = gtk4::GestureClick::new();
         let sb = self.clone();
@@ -673,6 +715,34 @@ impl SidebarWidget {
             }
         });
     }
+}
+
+fn wire_row_keyboard(row: &gtk4::Box, label: &str, activate: impl Fn() + 'static) {
+    row.set_focusable(true);
+    row.update_property(&[gtk4::accessible::Property::Label(label)]);
+    let keys = gtk4::EventControllerKey::new();
+    let row_weak = row.downgrade();
+    keys.connect_key_pressed(move |_, key, _, modifiers| {
+        if row_weak.upgrade().is_some_and(|row| row.has_focus())
+            && !modifiers.intersects(
+                gdk4::ModifierType::CONTROL_MASK
+                    | gdk4::ModifierType::ALT_MASK
+                    | gdk4::ModifierType::SHIFT_MASK
+                    | gdk4::ModifierType::SUPER_MASK
+                    | gdk4::ModifierType::META_MASK,
+            )
+            && matches!(
+                key,
+                gdk4::Key::Return | gdk4::Key::KP_Enter | gdk4::Key::space
+            )
+        {
+            activate();
+            glib::Propagation::Stop
+        } else {
+            glib::Propagation::Proceed
+        }
+    });
+    row.add_controller(keys);
 }
 
 fn clear_box_children(container: &gtk4::Box) {

@@ -60,19 +60,19 @@ fn test_bookmarks_parser_roundtrip_with_special_characters_and_spaces() {
 fn test_bookmark_entry_display_and_icon_resolutions() {
     let home = BookmarkEntry::from_path("/home/developer", Some("Home".to_string()));
     assert_eq!(home.display_name(), "Home");
-    assert_eq!(home.icon_name(), "user-home-symbolic");
+    assert_eq!(home.icon_name(), "findx-user-home-symbolic");
 
     let downloads = BookmarkEntry::from_path("/home/developer/Downloads", None);
     assert_eq!(downloads.display_name(), "Downloads");
-    assert_eq!(downloads.icon_name(), "folder-download-symbolic");
+    assert_eq!(downloads.icon_name(), "findx-folder-download-symbolic");
 
     let custom = BookmarkEntry::from_path("/opt/custom", Some("Custom Folder".to_string()));
     assert_eq!(custom.display_name(), "Custom Folder");
-    assert_eq!(custom.icon_name(), "folder-symbolic");
+    assert_eq!(custom.icon_name(), "findx-folder-symbolic");
 
     let trash = BookmarkEntry::new("trash:///", "/home/user/.local/share/Trash", None);
     assert_eq!(trash.display_name(), "Trash");
-    assert_eq!(trash.icon_name(), "user-trash-symbolic");
+    assert_eq!(trash.icon_name(), "findx-user-trash-symbolic");
 }
 
 #[test]
@@ -110,7 +110,7 @@ fn test_volume_entry_generation_and_eject_removability() {
         "/org/freedesktop/UDisks2/block_devices/sdb1"
     );
     assert_eq!(vol.label, "USB Backup");
-    assert_eq!(vol.icon_name, "drive-removable-media-symbolic");
+    assert_eq!(vol.icon_name, "findx-drive-removable-media-symbolic");
     assert!(vol.is_removable);
     assert!(vol.is_ejectable);
 
@@ -127,7 +127,7 @@ fn test_volume_entry_generation_and_eject_removability() {
 
     let fixed_vol = DiscoveredVolume::from_mounted_volume(&mounted_nvme);
     assert_eq!(fixed_vol.label, "Internal SSD");
-    assert_eq!(fixed_vol.icon_name, "drive-harddisk-symbolic");
+    assert_eq!(fixed_vol.icon_name, "findx-drive-harddisk-symbolic");
     assert!(!fixed_vol.is_removable);
     assert!(!fixed_vol.is_ejectable);
 }

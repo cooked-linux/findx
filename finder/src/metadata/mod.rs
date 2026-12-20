@@ -12,7 +12,7 @@ pub use error::{MetadataError, Result};
 pub use extract::extract_deep_metadata;
 pub use tags_sync::{
     DatabasePool, init_file_tags_table, query_files_by_color, query_files_by_tag, remove_file_tags,
-    sync_file_tags,
+    sync_file_tags, tag_index_revision,
 };
 pub use types::{
     DeepMetadata, ExtendedAttrsMeta, ImageExifMeta, MediaStreamMeta, PdfDocMeta, PermissionsInfo,
