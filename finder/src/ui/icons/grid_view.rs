@@ -369,10 +369,18 @@ impl IconGridViewWidget {
             .pixel_size(icon_size)
             .css_classes(["icon-card-image", icon_class])
             .build();
-        if !entry.is_dir() && crate::ui::pdf_thumbnail::is_pdf(entry.path(), &entry.item.metadata.mime_type) {
-            icon_container.set_child(Some(&crate::ui::pdf_thumbnail::widget(entry.path().to_path_buf(), icon_size)));
+        if !entry.is_dir()
+            && crate::ui::pdf_thumbnail::is_pdf(entry.path(), &entry.item.metadata.mime_type)
+        {
+            icon_container.set_child(Some(&crate::ui::pdf_thumbnail::widget(
+                entry.path().to_path_buf(),
+                icon_size,
+            )));
         } else if !entry.is_dir() && crate::office_thumbnail::is_office_document(entry.path()) {
-            icon_container.set_child(Some(&crate::ui::pdf_thumbnail::office_widget(entry.path().to_path_buf(), icon_size)));
+            icon_container.set_child(Some(&crate::ui::pdf_thumbnail::office_widget(
+                entry.path().to_path_buf(),
+                icon_size,
+            )));
         } else if entry.item.metadata.mime_type.starts_with("image/") && !entry.is_dir() {
             let stack = gtk4::Stack::builder()
                 .width_request(icon_size)
@@ -406,7 +414,10 @@ impl IconGridViewWidget {
             icon_container.add_overlay(&badges);
         }
 
-        card_box.append(&crate::ui::thumbnail_cell::ThumbnailCell::new(&icon_container, icon_size));
+        card_box.append(&crate::ui::thumbnail_cell::ThumbnailCell::new(
+            &icon_container,
+            icon_size,
+        ));
 
         // 2. Filename Label (two-line wrapped/ellipsized)
         let label = gtk4::Label::builder()
@@ -459,7 +470,12 @@ impl IconGridViewWidget {
                     let cache = shared::thumbnail::ThumbnailCache::with_cache_dir(
                         dirs.get_cache_home().join("oriented-thumbnails-v1"),
                     );
-                    cache.get_or_generate(&path, shared::thumbnail::ThumbnailSize::Large, Some(&mime))
+                    cache
+                        .get_or_generate(
+                            &path,
+                            shared::thumbnail::ThumbnailSize::Large,
+                            Some(&mime),
+                        )
                         .map_err(|error| error.to_string())
                 });
 

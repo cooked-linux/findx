@@ -617,10 +617,20 @@ impl HierarchicalListViewWidget {
             .pixel_size(16)
             .css_classes(["column-icon", if node.is_directory { "fi" } else { "fl" }])
             .build();
-        if !node.is_directory && crate::ui::pdf_thumbnail::is_pdf(node.item.path(), &node.item.metadata.mime_type) {
-            cell.append(&crate::ui::pdf_thumbnail::widget(node.item.path().to_path_buf(), 16));
-        } else if !node.is_directory && crate::office_thumbnail::is_office_document(node.item.path()) {
-            cell.append(&crate::ui::pdf_thumbnail::office_widget(node.item.path().to_path_buf(), 16));
+        if !node.is_directory
+            && crate::ui::pdf_thumbnail::is_pdf(node.item.path(), &node.item.metadata.mime_type)
+        {
+            cell.append(&crate::ui::pdf_thumbnail::widget(
+                node.item.path().to_path_buf(),
+                16,
+            ));
+        } else if !node.is_directory
+            && crate::office_thumbnail::is_office_document(node.item.path())
+        {
+            cell.append(&crate::ui::pdf_thumbnail::office_widget(
+                node.item.path().to_path_buf(),
+                16,
+            ));
         } else {
             cell.append(&icon);
         }

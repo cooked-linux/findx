@@ -7,15 +7,15 @@ pub mod header_bar;
 pub mod icons;
 pub mod inspector;
 pub mod list;
-pub mod pdf_thumbnail;
 pub mod operations;
 pub mod path_bar;
+pub mod pdf_thumbnail;
 pub mod quicklook;
 pub mod sidebar;
 pub mod smart_folder_bar;
-pub mod thumbnail_cell;
 pub mod tagging;
 pub mod theme;
+pub mod thumbnail_cell;
 pub mod view_mode;
 pub mod window;
 

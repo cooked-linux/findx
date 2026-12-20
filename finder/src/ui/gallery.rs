@@ -174,11 +174,14 @@ impl GalleryView {
                 .width_request(90)
                 .build();
             let (icon_name, _) = super::icons::IconGridViewWidget::resolve_icon_info(entry);
-            if !entry.is_dir() && crate::ui::pdf_thumbnail::is_pdf(entry.path(), &entry.item.metadata.mime_type) {
+            if !entry.is_dir()
+                && crate::ui::pdf_thumbnail::is_pdf(entry.path(), &entry.item.metadata.mime_type)
+            {
                 let pdf = crate::ui::pdf_thumbnail::widget(entry.path().to_path_buf(), 64);
                 content.append(&crate::ui::thumbnail_cell::ThumbnailCell::new(&pdf, 64));
             } else if !entry.is_dir() && crate::office_thumbnail::is_office_document(entry.path()) {
-                let preview = crate::ui::pdf_thumbnail::office_widget(entry.path().to_path_buf(), 64);
+                let preview =
+                    crate::ui::pdf_thumbnail::office_widget(entry.path().to_path_buf(), 64);
                 content.append(&crate::ui::thumbnail_cell::ThumbnailCell::new(&preview, 64));
             } else if entry.item.metadata.mime_type.starts_with("image/") && !entry.is_dir() {
                 let stack = gtk4::Stack::builder()

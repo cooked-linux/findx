@@ -91,7 +91,8 @@ impl ColumnPreviewWidget {
         thumb_stack.add_named(&fallback_icon, Some("icon"));
         thumb_stack.add_named(&picture, Some("picture"));
         thumb_stack.set_visible_child_name("icon");
-        let is_pdf = crate::ui::pdf_thumbnail::is_pdf(item.path(), &item.metadata.mime_type) && !item.is_dir();
+        let is_pdf = crate::ui::pdf_thumbnail::is_pdf(item.path(), &item.metadata.mime_type)
+            && !item.is_dir();
         if is_pdf {
             let preview = crate::ui::pdf_thumbnail::widget(item.path().to_path_buf(), 80);
             preview.set_halign(gtk4::Align::Center);
